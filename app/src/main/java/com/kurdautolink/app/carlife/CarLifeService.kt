@@ -341,6 +341,7 @@ class CarLifeService : Service() {
     @Volatile private var session: CarLifeSession? = null
     private var sessionLink: CarLifeLink? = null
     @Volatile private var directAaVideo = false
+    private val directRelay = BridgeRelayGate()
     @Volatile private var wifiCommandGroup: Pair<CarFinder, Long>? = null
     private val navigationPreferenceListener = android.content.SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
         if (key == "carAudioBufferSeconds" || key == null) maxQueuedSound = SOUND_BYTES_PER_SECOND * prefs.carAudioBufferSeconds
@@ -741,13 +742,19 @@ class CarLifeService : Service() {
             }
         }
         AaHeadUnitService.onEncodedVideoConfig = { config ->
-            if (directAaVideo) session?.videoConfig(config)
+            val active = session
+            if (active != null && directRelay.acceptConfig(active, config)) {
+                active.videoConfig(config)
+                DiagLog.i(tag, "Direct Android Auto video relay received codec configuration | bytes=${config.size}")
+            }
         }
         AaHeadUnitService.onEncodedVideoFrame = { bytes, offset, length, key, _ ->
             val active = session
-            if (directAaVideo && active != null) {
+            if (active != null && directRelay.acceptsFrame(active, bytes, offset, length)) {
                 BridgeMetrics.directFrame(key)
                 active.videoFrame(bytes, offset, length, key)
+            } else if (directAaVideo) {
+                BridgeMetrics.carDropped()
             }
         }
     }
@@ -1713,6 +1720,7 @@ class CarLifeService : Service() {
         s.onClosed = { reason ->
             if (session === s) {
                 directAaVideo = false
+                directRelay.disarm()
                 AaHeadUnitService.setVideoDecodeEnabled(true)
             }
             if (session === s) finishMusicBufferHistory()
@@ -1916,6 +1924,7 @@ class CarLifeService : Service() {
         val direct = aaDisplay != null && aaDisplay.width == plan.streamWidth && aaDisplay.height == plan.streamHeight &&
             prefs.aaOnly && prefs.videoSize == VideoPlans.SIZE_CAR
         directAaVideo = direct
+        directRelay.arm(s, direct)
         BridgeMetrics.carNegotiated(plan.streamWidth, plan.streamHeight)
         if (direct) {
             BridgeMetrics.setMode("direct-video-ready")
@@ -1959,6 +1968,7 @@ class CarLifeService : Service() {
 
     private fun onStopVideo() {
         directAaVideo = false
+        directRelay.disarm()
         AaHeadUnitService.setVideoDecodeEnabled(true)
         mirrorClose()
         CarPlayer.stopVideo()
