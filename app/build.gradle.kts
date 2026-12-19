@@ -1,4 +1,5 @@
 import java.util.Properties
+import org.gradle.api.tasks.testing.Test
 
 plugins {
     id("com.android.application")
@@ -102,6 +103,16 @@ android {
 
     packaging {
         resources.excludes += setOf("META-INF/*.version", "META-INF/AL2.0", "META-INF/LGPL2.1", "META-INF/versions/9/OSGI-INF/MANIFEST.MF")
+    }
+}
+
+// Mockito's static mocks use a Byte Buddy agent. JDK 22 requires dynamic agent
+// loading to be enabled explicitly, otherwise the test worker can stall before
+// reporting a result.
+tasks.withType<Test>().configureEach {
+    doFirst {
+        val mockitoAgent = classpath.files.firstOrNull { it.name.startsWith("mockito-core-") }
+        if (mockitoAgent != null) jvmArgs("-javaagent:${mockitoAgent.absolutePath}")
     }
 }
 

@@ -87,6 +87,9 @@ class CarProfilesTest {
 
     @Test fun launchTargetHonorsLegacySwitchUntilExplicitSelection() {
         val prefs = Installation().selected
+        // Fresh installs use bridge-only mode. This test exercises the legacy
+        // launcher preference semantics explicitly.
+        prefs.aaOnly = false
         prefs.aaAutoStart = true
         assertEquals("aa", prefs.launchTarget)
         assertTrue(prefs.shouldAutoStartAa)
