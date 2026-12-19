@@ -28,14 +28,19 @@ internal class AaReconnect {
             // A transport callback can fail while a socket or Wi-Fi group is being replaced.
             // Treat that single failure like a failed connection and keep the recovery loop
             // alive. Cancellation still propagates so shutdown remains immediate.
+            var timedOut = false
             val connected = try {
-                attempt()
+                val result: Boolean? = withTimeoutOrNull(ATTEMPT_TIMEOUT_MS) { attempt() }
+                if (result == null) {
+                    timedOut = true
+                    false
+                } else result
             } catch (cancelled: CancellationException) {
                 throw cancelled
             } catch (_: Throwable) {
                 false
             }
-            BridgeMetrics.reconnectAttempt(connected)
+            BridgeMetrics.reconnectAttempt(connected, timedOut)
             val wait = if (connected) {
                 failures = 0
                 3000L
@@ -51,6 +56,7 @@ internal class AaReconnect {
     }
 
     private companion object {
+        const val ATTEMPT_TIMEOUT_MS = 8_000L
         val RETRY_MS = longArrayOf(250, 500, 1000, 3000)
     }
 }

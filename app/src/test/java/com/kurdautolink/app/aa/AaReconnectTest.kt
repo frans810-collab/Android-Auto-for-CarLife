@@ -2,6 +2,7 @@ package com.kurdautolink.app.aa
 
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
@@ -10,6 +11,29 @@ import org.junit.Test
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class AaReconnectTest {
+    @Test fun aHungAttemptTimesOutAndRecoveryContinues() = runTest {
+        val reconnect = AaReconnect()
+        val attempts = mutableListOf<Long>()
+        var count = 0
+        val job = backgroundScope.launch {
+            reconnect.run {
+                attempts += testScheduler.currentTime
+                count++
+                if (count == 1) awaitCancellation()
+                true
+            }
+        }
+        runCurrent()
+        assertEquals(listOf(0L), attempts)
+        advanceTimeBy(8_000)
+        runCurrent()
+        assertEquals(listOf(0L), attempts)
+        advanceTimeBy(250)
+        runCurrent()
+        assertEquals(listOf(0L, 8_250L), attempts)
+        job.cancel()
+    }
+
     @Test fun anAttemptFailureDoesNotKillRecoveryAndTheNextAttemptCanReconnect() = runTest {
         val reconnect = AaReconnect()
         val attempts = mutableListOf<Long>()

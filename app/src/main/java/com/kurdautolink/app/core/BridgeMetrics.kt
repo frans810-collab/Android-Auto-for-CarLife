@@ -35,6 +35,9 @@ object BridgeMetrics {
     private val reconnectAttempts = AtomicLong(0L)
     private val reconnectSuccesses = AtomicLong(0L)
     private val reconnectFailures = AtomicLong(0L)
+    private val reconnectTimeouts = AtomicLong(0L)
+    private val reconnectConsecutiveFailures = AtomicLong(0L)
+    private val reconnectMaxConsecutiveFailures = AtomicLong(0L)
     private val connectionCount = AtomicLong(0L)
     private val lastConnectionMs = AtomicLong(0L)
     private val aaSize = AtomicReference<Pair<Int, Int>?>(null)
@@ -97,9 +100,17 @@ object BridgeMetrics {
         touchDispatchTotalUs.addAndGet(value)
         touchDispatchMaxUs.updateAndGet { maxOf(it, value) }
     }
-    fun reconnectAttempt(success: Boolean) {
+    fun reconnectAttempt(success: Boolean, timedOut: Boolean = false) {
         reconnectAttempts.incrementAndGet()
-        if (success) reconnectSuccesses.incrementAndGet() else reconnectFailures.incrementAndGet()
+        if (success) {
+            reconnectSuccesses.incrementAndGet()
+            reconnectConsecutiveFailures.set(0L)
+        } else {
+            reconnectFailures.incrementAndGet()
+            if (timedOut) reconnectTimeouts.incrementAndGet()
+            val consecutive = reconnectConsecutiveFailures.incrementAndGet()
+            reconnectMaxConsecutiveFailures.updateAndGet { maxOf(it, consecutive) }
+        }
     }
 
     fun summary(): String {
@@ -120,6 +131,7 @@ object BridgeMetrics {
             "audioWriteAvgMs=${if (audioWriteCount.get() == 0L) 0 else audioWriteTotalMs.get() / audioWriteCount.get()} " +
             "audioWriteMaxMs=${audioWriteMaxMs.get()} aaFpsMilli=${aaFpsMilli.get()} aaLateFrames=${aaLateFrames.get()} " +
             "reconnectAttempts=$reconnectCount reconnectSuccesses=${reconnectSuccesses.get()} reconnectFailures=${reconnectFailures.get()} " +
+            "reconnectTimeouts=${reconnectTimeouts.get()} reconnectMaxConsecutiveFailures=${reconnectMaxConsecutiveFailures.get()} " +
             "reconnectSuccessRatePct=$reconnectSuccessRate"
     }
 }

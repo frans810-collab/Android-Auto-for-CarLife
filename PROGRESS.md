@@ -128,3 +128,13 @@ Commercialization is recorded for later work only. No billing, license servers, 
 - Fresh APK artifact is `apk/kurd-auto-link-debug.apk`, 43,484,741 bytes, SHA-256 `674B95C99E73F5C214998B2EB114854079AF9F5C8148453718CC2725E300C479`.
 - APK metadata was inspected with Android build tools. It remains package `com.kurdautolink.app`, version `1.0.0`, minimum Android 10, target Android 16.
 - The APK is code- and test-verified only. No physical phone or Hangsheng T3_3000C session was available, so no vehicle-performance claim is added.
+
+## 2026-12-19 bounded reconnect recovery
+
+- Bounded each Android Auto reconnect attempt to 8 seconds. A hung Bluetooth, Wi-Fi, or socket operation now becomes a failed attempt and returns to the existing backoff loop instead of blocking recovery forever.
+- Added diagnostics for reconnect timeouts and the longest consecutive failure run. These fields are intended for the first physical Hangsheng report.
+- Added a deterministic test proving that a hung attempt times out and a later retry proceeds.
+- Focused reconnect and metrics tests passed, followed by the complete JVM suite with **1,064 test cases and zero failures**.
+- Fresh APK artifact is `apk/kurd-auto-link-debug.apk`, 43,484,741 bytes, SHA-256 `A9253095956384DFB828690B8D1D96DBD50FF9ACD24C0CA58D46351C07A4A18B`.
+- APK metadata remains package `com.kurdautolink.app`, version `1.0.0`, minimum Android 10, target Android 16.
+- This is code- and test-verified recovery behavior only. No physical Hangsheng reconnect session was available, so everyday-use readiness remains unchanged.
