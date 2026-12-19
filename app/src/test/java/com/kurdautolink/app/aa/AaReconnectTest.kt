@@ -10,6 +10,29 @@ import org.junit.Test
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class AaReconnectTest {
+    @Test fun anAttemptFailureDoesNotKillRecoveryAndTheNextAttemptCanReconnect() = runTest {
+        val reconnect = AaReconnect()
+        val attempts = mutableListOf<Long>()
+        var count = 0
+        val job = backgroundScope.launch {
+            reconnect.run {
+                attempts += testScheduler.currentTime
+                count++
+                if (count == 1) error("temporary transport failure")
+                true
+            }
+        }
+        runCurrent()
+        assertEquals(listOf(0L), attempts)
+        advanceTimeBy(249)
+        runCurrent()
+        assertEquals(1, attempts.size)
+        advanceTimeBy(1)
+        runCurrent()
+        assertEquals(listOf(0L, 250L), attempts)
+        job.cancel()
+    }
+
     @Test fun eofWakesTheWorkerImmediatelyAndBurstNotificationsAreConflated() = runTest {
         val reconnect = AaReconnect()
         val attempts = mutableListOf<Long>()

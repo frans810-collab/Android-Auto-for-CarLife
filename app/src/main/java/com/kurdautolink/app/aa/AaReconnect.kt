@@ -1,6 +1,7 @@
 package com.kurdautolink.app.aa
 
 import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.withTimeoutOrNull
@@ -24,7 +25,16 @@ internal class AaReconnect {
     suspend fun run(attempt: suspend () -> Boolean) {
         var failures = 0
         while (currentCoroutineContext().isActive) {
-            val connected = attempt()
+            // A transport callback can fail while a socket or Wi-Fi group is being replaced.
+            // Treat that single failure like a failed connection and keep the recovery loop
+            // alive. Cancellation still propagates so shutdown remains immediate.
+            val connected = try {
+                attempt()
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (_: Throwable) {
+                false
+            }
             BridgeMetrics.reconnectAttempt(connected)
             val wait = if (connected) {
                 failures = 0

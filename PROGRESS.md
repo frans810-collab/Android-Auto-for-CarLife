@@ -18,15 +18,15 @@ The product goal is a background connection bridge that carries genuine Android 
 
 These percentages measure verified work toward the new product goal. Source volume and placeholder code do not count as completed work.
 
-- Overall project completion: 31%
+- Overall project completion: 32%
 - Genuine Android Auto integration: 15%
 - Vehicle connectivity: 13%
 - Resolution and display quality: 12%
 - Performance and responsiveness: 16%
 - Audio and controls: 12%
-- Connection reliability: 10%
+- Connection reliability: 14%
 - User interface and settings: 40%
-- Testing and production readiness: 22%
+- Testing and production readiness: 23%
 
 ## 2026-12-18 implementation update
 
@@ -62,6 +62,16 @@ These percentages measure verified work toward the new product goal. Source volu
 - Fresh APK artifact is `apk/kurd-auto-link-debug.apk`, 43,484,741 bytes, SHA-256 `8A0D49B62C156357759AD3069AB102976C3FCD9D44D0E073761402E9C166905E`.
 - APK metadata remains package `com.kurdautolink.app`, version `1.0.0`, minimum Android 10, target Android 16.
 - These timing improvements are code- and test-verified only. They do not prove sustained 60 FPS, audio synchronization, touch latency, or reconnect stability on the target head unit until physical measurements are collected.
+
+## 2026-12-19 reconnect recovery and vehicle-test preparation
+
+- Android Auto reconnect recovery now contains unexpected transport failures. A single socket, Wi-Fi, or Bluetooth exception is recorded as a failed attempt and uses the existing backoff instead of terminating the recovery worker. Coroutine cancellation still stops recovery immediately.
+- Added a regression test proving that recovery continues after an exception and succeeds on a later attempt.
+- Focused reconnect tests passed, followed by the complete JVM suite with 1,062 test cases and zero failures.
+- Fresh APK artifact is `apk/kurd-auto-link-debug.apk`, 43,484,741 bytes, SHA-256 `1867DE75E7A2C998406A50C11BB92482D556ED5B8F3DF4D90D62A8CEE66A53C3`.
+- APK metadata was inspected with Android build tools. It is a debug build for package `com.kurdautolink.app`, version `1.0.0`, minimum Android 10, target Android 16.
+- The first physical-test session will collect negotiated resolution, frame cadence and late frames, touch dispatch timing, audio write timing, reconnect attempts, and session duration from the built-in diagnostics. The session must still be performed on the actual phone and Hangsheng T3_3000C before vehicle connectivity or everyday-use readiness can increase.
+- No physical phone, emulator, CarLife session, or Toyota vehicle test has been performed in this update.
 
 ## 2026-12-19 test and bridge-flow update
 
