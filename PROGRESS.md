@@ -18,15 +18,15 @@ The product goal is a background connection bridge that carries genuine Android 
 
 These percentages measure verified work toward the new product goal. Source volume and placeholder code do not count as completed work.
 
-- Overall project completion: 22%
+- Overall project completion: 27%
 - Genuine Android Auto integration: 13%
 - Vehicle connectivity: 12%
 - Resolution and display quality: 10%
 - Performance and responsiveness: 8%
 - Audio and controls: 10%
 - Connection reliability: 5%
-- User interface and settings: 25%
-- Testing and production readiness: 10%
+- User interface and settings: 40%
+- Testing and production readiness: 18%
 
 ## 2026-12-18 implementation update
 
@@ -42,6 +42,16 @@ These percentages measure verified work toward the new product goal. Source volu
 - APK metadata was inspected with Android build tools. It is a debug build for package `com.kurdautolink.app`, version `1.0.0`, minimum Android 10, target Android 16.
 - JVM test sources compile, but `:app:testGithubDebugUnitTest` remains stuck during test execution and produced no result XML. No automated test pass is claimed.
 - Connection duration measurement now closes when an Android Auto session ends.
+- No phone, emulator, CarLife session, or Hangsheng T3_3000C vehicle test has been performed.
+
+## 2026-12-19 test and bridge-flow update
+
+- The hanging JVM tests were traced to Mockito static-mock agent attachment under the restricted JDK 22 test worker.
+- Mockito now loads as a Java agent at test-worker startup. The complete suite passes 1,056 tests.
+- Fresh profiles now default to automatic connection and bridge-only Android Auto mode. Existing saved preferences remain respected.
+- Bridge-only phone mode now opens a minimal home surface with connection status, Android Auto setup, vehicle connection settings, and diagnostics access. The legacy dashboard remains available when bridge-only mode is disabled.
+- Fresh APK artifact is `apk/kurd-auto-link-debug.apk`, 43,344,053 bytes, SHA-256 `75720707DA4CCF739CE6801C20A2CB41ACD1FDF7E837E5F8AD32374B955B17F9`.
+- The updated APK builds successfully and package metadata remains `com.kurdautolink.app`, version `1.0.0`, minimum Android 10, target Android 16.
 - No phone, emulator, CarLife session, or Hangsheng T3_3000C vehicle test has been performed.
 
 ## Next verification gates

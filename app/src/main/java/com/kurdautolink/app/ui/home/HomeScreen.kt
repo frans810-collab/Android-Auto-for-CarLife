@@ -54,6 +54,7 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -113,6 +114,62 @@ import com.kurdautolink.app.R
 import com.kurdautolink.app.ui.components.DisclosureArrow
 import com.kurdautolink.app.ui.components.disclosure
 import com.kurdautolink.app.ui.components.ChoiceStrip
+
+/** Minimal phone surface used by the bridge-first product mode. */
+@Composable
+fun BridgeHomeScreen(
+    pad: PaddingValues,
+    onOpenConnectionSettings: () -> Unit,
+    onOpenAaSetup: () -> Unit,
+    onToggleConnection: (Boolean) -> Unit
+) {
+    val car by CarLifeService.state.collectAsState()
+    val controls by CarControls.state.collectAsState()
+    val on = car.running || FTApp.instance.prefs.autoConnect
+    val projecting = car.session is CarLifeSession.State.Projecting || controls.phase == CarControls.Phase.PROJECTING
+    val status = when {
+        projecting -> stringResource(R.string.home_status_connected)
+        car.running -> stringResource(R.string.home_status_waiting)
+        on -> stringResource(R.string.home_status_starting)
+        else -> stringResource(R.string.home_status_off)
+    }
+    val detail = when {
+        projecting -> stringResource(R.string.home_detail_aa)
+        car.usb -> stringResource(R.string.home_detail_starting_usb)
+        car.running -> stringResource(R.string.home_detail_starting)
+        else -> stringResource(R.string.home_detail_off)
+    }
+    LazyColumn(
+        Modifier.fillMaxSize(),
+        contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = pad.calculateTopPadding() + 20.dp, bottom = pad.calculateBottomPadding() + 24.dp),
+        verticalArrangement = Arrangement.spacedBy(14.dp)
+    ) {
+        item {
+            Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer), modifier = Modifier.fillMaxWidth()) {
+                Column(Modifier.padding(22.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(stringResource(R.string.app_name), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+                    Text(stringResource(R.string.home_aa_only_description), style = MaterialTheme.typography.bodyMedium)
+                }
+            }
+        }
+        item {
+            StatusCard(Status(status, detail, if (projecting) 3 else if (car.running) 1 else 0), on, onToggleConnection)
+        }
+        item {
+            FilledTonalButton(onClick = onOpenAaSetup, modifier = Modifier.fillMaxWidth()) {
+                Text(stringResource(R.string.settings_aa_title))
+            }
+        }
+        item {
+            OutlinedButton(onClick = onOpenConnectionSettings, modifier = Modifier.fillMaxWidth()) {
+                Text(stringResource(R.string.settings_car_title))
+            }
+        }
+        item {
+            Text(stringResource(R.string.settings_diagnostics_about), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(horizontal = 4.dp))
+        }
+    }
+}
 
 /**
  * Summarized connection status for [StatusCard], where [level] drives the card's color semantics:

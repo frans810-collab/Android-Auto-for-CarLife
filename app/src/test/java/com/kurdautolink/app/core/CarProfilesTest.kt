@@ -35,7 +35,7 @@ class CarProfilesTest {
         assertEquals(2, created.linkMode)
         assertEquals("", created.carBtName)
         assertEquals("", created.musicBufferHistory)
-        assertFalse(first.autoConnect)
+        assertTrue(first.autoConnect)
         assertEquals(Prefs.DEFAULT_AUDIO_BUFFER_SECONDS, first.carAudioBufferSeconds)
 
         defaults.carAudioBufferSeconds = 25
@@ -254,7 +254,7 @@ class CarProfilesTest {
         assertEquals("", i.selected.carBtName)
         assertEquals("", i.selected.carLifeVehicleAddress)
         assertEquals("", i.selected.carWpsPin)
-        assertFalse(i.selected.autoConnect)
+        assertTrue(i.selected.autoConnect)
         assertEquals(0, i.selected.videoWidth)
         assertNull(i.selected.savedVideoProfile)
         assertFalse(i.selected.all.containsKey("savedVideoProfile"))

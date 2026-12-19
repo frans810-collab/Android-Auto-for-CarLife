@@ -231,7 +231,8 @@ class Prefs private constructor(context: Context, val profileId: String, private
     var themeMode: Int get() = int("themeMode", 0); set(v) = set("themeMode", v)
 
     var carName: String get() = str("carName", "FT"); set(v) = set("carName", v)
-    var autoConnect: Boolean get() = bool("autoConnect", false); set(v) = set("autoConnect", v)
+    // Bridge mode should be ready when the phone enters the car.
+    var autoConnect: Boolean get() = bool("autoConnect", true); set(v) = set("autoConnect", v)
     var carProtocol: CarProtocol get() = CarProtocol.fromId(str("carProtocol", "carlife")); set(v) = set("carProtocol", v.id)
     var carP2pName: String get() = str("carP2pName", ""); set(v) = set("carP2pName", v)
     var carBtName: String get() = str("carBtName", ""); set(v) = set("carBtName", v)

@@ -98,6 +98,7 @@ import com.kurdautolink.app.core.CarConnection
 import com.kurdautolink.app.core.DiagLog
 import com.kurdautolink.app.ui.diag.DiagnosticsScreen
 import com.kurdautolink.app.ui.home.HomeScreen
+import com.kurdautolink.app.ui.home.BridgeHomeScreen
 import com.kurdautolink.app.ui.home.rememberIccoaConnectionActions
 import com.kurdautolink.app.ui.cars.CarsScreen
 import com.kurdautolink.app.ui.cars.displayName
@@ -482,7 +483,10 @@ private fun FTRootContent(onOpenAccessibility: () -> Unit, onOpenOverlay: () -> 
                         containerColor = if (barsBackdrop != null) Color.Transparent else NavigationBarDefaults.containerColor,
                         tonalElevation = if (barsBackdrop != null) 0.dp else NavigationBarDefaults.Elevation
                     ) {
-                        Screen.entries.forEach { s ->
+                        val navScreens = if (FTApp.instance.prefs.aaOnly) {
+                            listOf(Screen.HOME, Screen.LOG, Screen.SETTINGS)
+                        } else Screen.entries.toList()
+                        navScreens.forEach { s ->
                             NavigationBarItem(
                                 selected = screen == s,
                                 onClick = {
@@ -534,7 +538,23 @@ private fun FTRootContent(onOpenAccessibility: () -> Unit, onOpenOverlay: () -> 
             screenStates.SaveableStateProvider(stateKey) {
             key(if (s == Screen.HOME || s == Screen.SETTINGS) profiles.activeId else s.name) {
             when (s) {
-                Screen.HOME -> HomeScreen(
+                Screen.HOME -> if (FTApp.instance.prefs.aaOnly) BridgeHomeScreen(
+                    pad = pad,
+                    onOpenConnectionSettings = {
+                        settingsOrigin = Screen.HOME
+                        settingsPage = SettingsPage.CAR
+                        screen = Screen.SETTINGS
+                    },
+                    onOpenAaSetup = {
+                        settingsOrigin = Screen.HOME
+                        settingsPage = SettingsPage.AA_SETUP
+                        screen = Screen.SETTINGS
+                    },
+                    onToggleConnection = { enabled ->
+                        if (!enabled) CarConnection.switchOffFromHome(context)
+                        else CarConnection.switchOn(context)
+                    }
+                ) else HomeScreen(
                     pad = pad,
                     onOpenAccessibility = onOpenAccessibility,
                     onOpenOverlay = onOpenOverlay,
