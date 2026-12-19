@@ -38,7 +38,7 @@ These percentages measure verified work toward the new product goal. Source volu
 
 - The Gradle environment was recovered by launching the existing Gradle 8.14 wrapper with the installed JDK 22 and offline dependency cache.
 - A clean `:app:assembleGithubDebug` completed successfully after adding the missing H.264 NAL scanner import and implementation.
-- Fresh APK artifact is `apk/kurd-auto-link-debug.apk`, 43,344,053 bytes, SHA-256 `53C1F51AB973A165691E2BCC435A3048EE0F3AEEC8908E35B88797F0243EBB9B`.
+- Fresh APK artifact is `apk/kurd-auto-link-debug.apk`, 43,344,053 bytes, SHA-256 `75943AA7A095B5B5A1C1A48E6B659C72DD2F8150EB21519E6AC5BC7B8CD3AA8F`.
 - APK metadata was inspected with Android build tools. It is a debug build for package `com.kurdautolink.app`, version `1.0.0`, minimum Android 10, target Android 16.
 - JVM test sources compile, but `:app:testGithubDebugUnitTest` remains stuck during test execution and produced no result XML. No automated test pass is claimed.
 - Connection duration measurement now closes when an Android Auto session ends.
