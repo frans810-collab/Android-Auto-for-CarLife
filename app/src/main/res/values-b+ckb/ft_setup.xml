@@ -1,0 +1,15 @@
+<resources>
+    <string name="ft_show_examples">پیشاندانی نموونەی شاشەکان</string>
+    <string name="ft_hide_examples">شاردنەوەی نموونەکان</string>
+    <string name="ft_access_help">خزمەتگوزارییەکانی Kurd Auto Link لە دەستڕاگەیشتن ناچالاکن؟</string>
+    <string name="ft_access_warning">خزمەتگوزارییەکانی دەستڕاگەیشتن دەتوانن شاشە بخوێننەوە و لە جیاتی تۆ کار بکەن. تەنها ئەگەر متمانەت بە سەرچاوەی Kurd Auto Link هەیە بەردەوام بە.</string>
+    <string name="ft_access_menu">١. لە دەستڕاگەیشتن لەسەر Kurd Auto Link دابگرە و ئاگادارکردنەوەی Android دابخە.\n\n٢. بگەڕێوە و «زانیاریی ئەپی Kurd Auto Link» بکەرەوە یان بچۆ بۆ ڕێکخستنەکان ← ئەپەکان ← Kurd Auto Link.\n\n٣. لە مێنیوی ⋮ لە سەرەوە «ڕێگەدان بە ڕێکخستنە سنووردارەکان» هەڵبژێرە و پشتڕاستی بکەرەوە. ناوەکە دەگۆڕێت. ئەگەر ڕێگە دراوە ئەم هەنگاوە تێپەڕێنە.</string>
+    <string name="ft_access_return">٤. بگەڕێوە بۆ دەستڕاگەیشتن. بۆ کۆنترۆڵکردن لە شاشەی ئۆتۆمبێل «%1$s» و بۆ دەستپێکردنی خۆکاری Android Auto ئەگەر پێویست بوو «%2$s» چالاک بکە.</string>
+    <string name="ft_access_open">زانیاریی ئەپی Kurd Auto Link</string>
+    <string name="ft_carlife_example">بۆ نموونە Toyota RAV4 XA50 لەگەڵ CarLife</string>
+    <string name="ft_iccoa_example">بۆ نموونە Toyota RAV4 XA60 لەگەڵ ICCOA Carlink</string>
+</resources>
+
+
+
+

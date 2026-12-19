@@ -1,0 +1,15 @@
+<resources>
+    <string name="ft_show_examples">عرض أمثلة للشاشات</string>
+    <string name="ft_hide_examples">إخفاء الأمثلة</string>
+    <string name="ft_access_help">هل خدمات Kurd Auto Link معطّلة في تسهيل الاستخدام؟</string>
+    <string name="ft_access_warning">يمكن لخدمات تسهيل الاستخدام قراءة الشاشة وتنفيذ إجراءات نيابة عنك. تابع فقط إذا كنت تثق بمصدر تثبيت Kurd Auto Link.</string>
+    <string name="ft_access_menu">١. اضغط على خدمة Kurd Auto Link المعطّلة وأغلق تحذير Android.\n\n٢. ارجع إلى هنا واضغط على «معلومات تطبيق Kurd Auto Link» أو افتح الإعدادات ← التطبيقات ← Kurd Auto Link.\n\n٣. من القائمة ⋮ أعلى الشاشة اختر «السماح بالإعدادات المحظورة» وأكّد. قد تختلف التسمية. تخطّ هذه الخطوة إذا كان الوصول مسموحًا.</string>
+    <string name="ft_access_return">٤. ارجع إلى تسهيل الاستخدام. فعّل «%1$s» للتحكم باللمس من شاشة السيارة و«%2$s» إذا أردت تشغيل Android Auto تلقائيًا.</string>
+    <string name="ft_access_open">معلومات تطبيق Kurd Auto Link</string>
+    <string name="ft_carlife_example">مثلاً Toyota RAV4 XA50 مع CarLife</string>
+    <string name="ft_iccoa_example">مثلاً Toyota RAV4 XA60 مع ICCOA Carlink</string>
+</resources>
+
+
+
+

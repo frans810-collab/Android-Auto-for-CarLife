@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="car_protocol">Car system</string>
+    <string name="car_protocol_about">Pick the system your car\'s screen shows. Changing it restarts the connection.</string>
+    <string name="iccoa_title">ICCOA Carlink (experimental)</string>
+    <string name="iccoa_home_setup">Open ICCOA Carlink on the car, then choose your car below.</string>
+    <string name="iccoa_experimental">Experimental wireless projection</string>
+    <string name="iccoa_experimental_body">Open ICCOA Carlink on the car and pick it below. Keep Bluetooth, Wi-Fi and Location on.</string>
+    <string name="iccoa_ready">Ready to connect</string>
+    <string name="iccoa_scanning">Looking for the car — up to 60 seconds</string>
+    <string name="iccoa_scan_complete">Search complete — choose your car below</string>
+    <string name="iccoa_inspecting">Checking device services — up to 15 seconds</string>
+    <string name="iccoa_inspect_complete">Device services checked</string>
+    <string name="iccoa_bluetooth_off">Turn on Bluetooth, then tap Scan again</string>
+    <string name="iccoa_wifi_enabling">Wait for Wi-Fi to turn on, then try connecting again</string>
+    <string name="iccoa_permission">Allow Nearby devices and precise Location for Kurd Auto Link, then tap Scan again.</string>
+    <string name="iccoa_location_off">Turn on Location, then tap Scan again</string>
+    <string name="iccoa_failed">Connection check failed — send a report to the developer</string>
+    <string name="iccoa_open_permissions">Open Kurd Auto Link permissions</string>
+    <string name="iccoa_scan_again">Scan again</string>
+    <string name="iccoa_device_count">Nearby devices: %1$d</string>
+    <string name="iccoa_report">Send report to the developer →</string>
+    <string name="iccoa_device_help">Pick your car. Other Bluetooth devices may show too.</string>
+    <string name="iccoa_unnamed">Unnamed device</string>
+    <string name="iccoa_hint">Possible Carlink device</string>
+    <string name="iccoa_inspect">Check services</string>
+    <string name="iccoa_connect">Connect</string>
+    <string name="iccoa_disconnect">Disconnect</string>
+    <string name="iccoa_cancel">Cancel connection</string>
+    <string name="iccoa_pin">6-digit car code</string>
+    <string name="iccoa_pin_help">The code on the car screen, including any leading zeros.</string>
+    <string name="iccoa_submit_pin">Confirm code</string>
+    <string name="iccoa_connected_help">Connected. Kurd Auto Link will appear on the car. If Android asks to share the screen, pick Entire screen.</string>
+    <string name="bluetooth_calls_title">Bluetooth calls</string>
+    <string name="bluetooth_calls_checking">Checking the call connection…</string>
+    <string name="bluetooth_calls_connected">Connected for calls: %1$s</string>
+    <string name="bluetooth_calls_disconnected">The Bluetooth call profile (HFP) is not connected.</string>
+    <string name="bluetooth_calls_not_connected">Car calls are not connected</string>
+    <string name="bluetooth_calls_not_checked">Call connection has not been verified</string>
+    <string name="bluetooth_calls_projection_only">Calls aren\'t connected. In Bluetooth settings, pick your car and turn on Phone calls.</string>
+    <string name="bluetooth_calls_connect_help">To hear calls through the car, select it in Bluetooth settings and enable Phone calls (HFP).</string>
+    <string name="bluetooth_calls_off">Bluetooth is off</string>
+    <string name="bluetooth_calls_permission">Allow Nearby devices for Kurd Auto Link to check the call connection.</string>
+    <string name="bluetooth_calls_unavailable">Could not check the call connection. Check it in Bluetooth settings.</string>
+    <string name="bluetooth_calls_about">Calls use Bluetooth, separately from ICCOA. In Bluetooth settings, pick your car and turn on Phone calls.</string>
+    <string name="bluetooth_calls_settings">Bluetooth settings</string>
+    <string name="bluetooth_calls_allow">Allow connection check</string>
+</resources>
+
+
+

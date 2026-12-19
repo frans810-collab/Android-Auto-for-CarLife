@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="play_perm_title">Zanim Kurd Auto Link poprosi o uprawnienia</string>
+    <string name="play_perm_intro">Kurd Auto Link wyświetla zawartość telefonu na ekranie auta. Android poprosi teraz o poniższe uprawnienia. Kurd Auto Link nie wymaga konta, nie zawiera reklam i wysyła tylko anonimowe statystyki użycia, które możesz wyłączyć w Ustawieniach.</string>
+    <string name="play_perm_more">Uprawnienia możesz zmienić w każdej chwili w ustawieniach Androida. W sekcji Ustawienia → O Kurd Auto Link znajdziesz opis każdego z nich.</string>
+    <string name="play_perm_continue">Kontynuuj</string>
+    <string name="play_perm_later">Nie teraz</string>
+    <string name="play_touch_title">Zezwól na sterowanie telefonem z ekranu dotykowego auta</string>
+    <string name="play_touch_body">Kurd Auto Link używa usługi ułatwień dostępu „Kurd Auto Link — dotyk w aucie”. Gdy w aucie wyświetlany jest ekran telefonu lub aplikacja, usługa przekazuje dotknięcia i przesunięcia z ekranu auta do telefonu. Przyciski auta mogą wywoływać funkcje Wstecz, Start i Ostatnie aplikacje oraz otwierać powiadomienia.\n\nUsługa może wykonywać gesty i rozpoznawać widoczne okno. Kurd Auto Link używa jej tylko podczas wyświetlania telefonu w aucie. Nie zbiera, nie przechowuje ani nie udostępnia zawartości ekranu. Nic nie opuszcza telefonu.\n\nUsługę możesz w każdej chwili wyłączyć w ułatwieniach dostępu Androida.</string>
+    <string name="play_starter_title">Pozwól Kurd Auto Link uruchamiać serwer jednostki głównej Android Auto</string>
+    <string name="play_starter_body">Android Auto łączy się z Kurd Auto Link tylko przy działającym serwerze jednostki głównej. Android wyłącza go po restarcie lub aktualizacji Android Auto. Osobna usługa ułatwień dostępu „Kurd Auto Link — serwer Android Auto” może włączyć go ponownie.\n\nGdy uruchamiasz Android Auto z Kurd Auto Link albo tuż przed połączeniem Kurd Auto Link z samochodem, gdy włączona jest opcja „Uruchom serwer Android Auto przed połączeniem” (domyślnie włączona), usługa otwiera ustawienia Android Auto, odczytuje ekran, znajduje i wybiera „Uruchom serwer jednostki głównej” i wraca do Kurd Auto Link. Działa tylko w Android Auto i za każdym razem najwyżej przez osiem sekund. Nie może wykonywać gestów. Nie zbiera, nie przechowuje ani nie udostępnia odczytanych danych. Nic nie opuszcza telefonu.\n\nUsługę możesz w każdej chwili wyłączyć w ułatwieniach dostępu Androida.</string>
+    <string name="play_disclosure_agree">Zgadzam się, otwórz ustawienia</string>
+    <string name="play_disclosure_decline">Nie, dziękuję</string>
+    <string name="settings_about_title">O Kurd Auto Link</string>
+    <string name="settings_about_about">Wersja, prywatność, uprawnienia</string>
+    <string name="about_version">Wersja %1$s (%2$d)</string>
+    <string name="about_edition">Wersja Google Play</string>
+    <string name="about_privacy">Polityka prywatności</string>
+    <string name="about_source">Kod źródłowy</string>
+    <string name="about_license">Licencja: Apache 2.0</string>
+    <string name="about_data">Kurd Auto Link keeps settings and diagnostics on this phone. It has no ads, analytics, or remote telemetry. A diagnostic report leaves the phone only when you share it.</string>
+    <string name="about_permissions_title">Uprawnienia i ich zastosowanie w Kurd Auto Link</string>
+    <string name="about_review_permissions">Sprawdź uprawnienia</string>
+    <string name="about_trademarks">Kurd Auto Link to niezależna aplikacja. Nie jest powiązana z firmami Google, Baidu, Huawei ani Toyota i nie jest przez nie rekomendowana. Android Auto jest znakiem towarowym Google LLC. CarLife jest znakiem towarowym Baidu.</string>
+    <string name="perm_nearby">Urządzenia w pobliżu i Bluetooth</string>
+    <string name="perm_nearby_why">Wyszukuje auto i łączy się z nim przez Bluetooth i Wi-Fi Direct. Uruchamia Kurd Auto Link po połączeniu z Bluetooth auta.</string>
+    <string name="perm_location">Lokalizacja</string>
+    <string name="perm_location_why">Android 12 i starsze wersje wymagają jej do Wi-Fi Direct. Używają jej też widżety prędkości i pogody na ekranie auta.</string>
+    <string name="perm_mic">Mikrofon</string>
+    <string name="perm_mic_why">Przekazuje głos do asystenta Android Auto i udostępnia dźwięk telefonu w aucie. Nic nie jest nagrywane ani zapisywane.</string>
+    <string name="perm_media">Muzyka i filmy</string>
+    <string name="perm_media_why">Pozwala odtwarzać muzykę i filmy z telefonu na ekranie auta.</string>
+    <string name="perm_calendar">Kalendarz</string>
+    <string name="perm_calendar_why">Pokazuje następne wydarzenie na ekranie auta tylko po dodaniu widżetu kalendarza.</string>
+    <string name="perm_notifications">Powiadomienia</string>
+    <string name="perm_notifications_why">Pokazuje połączenie Kurd Auto Link z autem, dzięki czemu Android je podtrzymuje.</string>
+    <string name="perm_screen">Udostępnianie ekranu</string>
+    <string name="perm_screen_why">Na żądanie przesyła do auta obraz lub dźwięk telefonu. Android za każdym razem pyta o zgodę.</string>
+    <string name="perm_overlay">Wyświetlanie nad innymi aplikacjami</string>
+    <string name="perm_overlay_why">Pokazuje mały przycisk powrotu do Kurd Auto Link nad Android Auto i innymi aplikacjami.</string>
+    <string name="perm_settings">Modyfikowanie ustawień systemowych</string>
+    <string name="perm_settings_why">Blokuje obrót ekranu telefonu podczas wyświetlania w aucie, a potem przywraca poprzednie ustawienie.</string>
+    <string name="perm_battery">Ignorowanie optymalizacji baterii</string>
+    <string name="perm_battery_why">Zapobiega wstrzymaniu Kurd Auto Link przez Androida podczas jazdy, co zerwałoby połączenie z autem.</string>
+    <string name="perm_accessibility">Usługi ułatwień dostępu</string>
+    <string name="perm_accessibility_why">Dwie opcjonalne usługi. Pierwsza pozwala sterować telefonem z ekranu dotykowego auta podczas projekcji. Druga włącza serwer jednostki głównej Android Auto. Przed włączeniem każdej zobaczysz opis jej działania.</string>
+    <string name="perm_startup">Uruchamianie po restarcie i wraz z autem</string>
+    <string name="perm_startup_why">Pozwala Kurd Auto Link czekać na auto po restarcie telefonu i uruchamiać się po połączeniu z Bluetooth auta.</string>
+    <string name="perm_network">Wi-Fi i internet</string>
+    <string name="perm_network_why">Łączy się z autem przez hotspot telefonu lub Wi-Fi Direct i pobiera prognozę dla widżetu pogody.</string>
+    <string name="perm_helper">Aplikacje w aucie (opcjonalnie)</string>
+    <string name="perm_helper_why">Po włączeniu debugowania USB możesz uruchomić usługę pomocniczą Kurd Auto Link z komputera lub przez most debugowania telefonu. Uruchamia ona aplikacje na ukrytych ekranach dla auta i zatrzymuje się po restarcie telefonu.</string>
+</resources>
+
+
+
+
