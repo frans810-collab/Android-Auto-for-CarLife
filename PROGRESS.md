@@ -18,15 +18,15 @@ The product goal is a background connection bridge that carries genuine Android 
 
 These percentages measure verified work toward the new product goal. Source volume and placeholder code do not count as completed work.
 
-- Overall project completion: 32%
+- Overall project completion: 33%
 - Genuine Android Auto integration: 15%
 - Vehicle connectivity: 13%
 - Resolution and display quality: 12%
-- Performance and responsiveness: 16%
+- Performance and responsiveness: 17%
 - Audio and controls: 12%
 - Connection reliability: 14%
 - User interface and settings: 40%
-- Testing and production readiness: 23%
+- Testing and production readiness: 24%
 
 ## 2026-12-18 implementation update
 
@@ -72,6 +72,15 @@ These percentages measure verified work toward the new product goal. Source volu
 - APK metadata was inspected with Android build tools. It is a debug build for package `com.kurdautolink.app`, version `1.0.0`, minimum Android 10, target Android 16.
 - The first physical-test session will collect negotiated resolution, frame cadence and late frames, touch dispatch timing, audio write timing, reconnect attempts, and session duration from the built-in diagnostics. The session must still be performed on the actual phone and Hangsheng T3_3000C before vehicle connectivity or everyday-use readiness can increase.
 - No physical phone, emulator, CarLife session, or Toyota vehicle test has been performed in this update.
+
+## 2026-12-19 physical-test diagnostics checkpoint
+
+- Expanded the bridge metrics report with average touch-dispatch time and reconnect success rate, so the first vehicle session has direct evidence for input and recovery behavior.
+- Added a physical-test checklist to every exported diagnostic ZIP. It identifies the Hangsheng T3_3000C target, the parked reconnect procedure, the 30-minute sustained session, and the measurements needed before everyday-use claims.
+- The focused diagnostics test passed. The complete JVM suite passed **1,063 test cases with zero failures**.
+- Fresh APK artifact is `apk/kurd-auto-link-debug.apk`, 43,484,741 bytes, SHA-256 `9209C82631AE356C1F0DB8FED4680CE4FE6B0818E00ECB38C8ADB71917BE29FB`.
+- APK metadata was inspected with Android build tools. It is a debug build for package `com.kurdautolink.app`, version `1.0.0`, minimum Android 10, target Android 16.
+- This checkpoint prepares the APK and diagnostic evidence collection. It does not claim successful Hangsheng connectivity, 60 FPS, audio synchronization, or everyday readiness because no physical vehicle session is available here.
 
 ## 2026-12-19 test and bridge-flow update
 

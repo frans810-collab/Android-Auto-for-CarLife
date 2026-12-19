@@ -1,0 +1,15 @@
+package com.kurdautolink.app.core
+
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class BridgeMetricsTest {
+    @Test fun summaryIncludesPhysicalTestTimingAndReconnectFields() {
+        BridgeMetrics.touch()
+        BridgeMetrics.touchDispatch(120)
+        BridgeMetrics.reconnectAttempt(true)
+        val summary = BridgeMetrics.summary()
+        assertTrue(summary.contains("avgTouchDispatchUs="))
+        assertTrue(summary.contains("reconnectSuccessRatePct="))
+    }
+}

@@ -31,6 +31,7 @@ object BridgeMetrics {
     private val aaLateFrames = AtomicLong(0L)
     private val touchDispatchTotalUs = AtomicLong(0L)
     private val touchDispatchMaxUs = AtomicLong(0L)
+    private val touchDispatchCount = AtomicLong(0L)
     private val reconnectAttempts = AtomicLong(0L)
     private val reconnectSuccesses = AtomicLong(0L)
     private val reconnectFailures = AtomicLong(0L)
@@ -92,6 +93,7 @@ object BridgeMetrics {
     }
     fun touchDispatch(durationUs: Long) {
         val value = durationUs.coerceAtLeast(0L)
+        touchDispatchCount.incrementAndGet()
         touchDispatchTotalUs.addAndGet(value)
         touchDispatchMaxUs.updateAndGet { maxOf(it, value) }
     }
@@ -103,16 +105,21 @@ object BridgeMetrics {
     fun summary(): String {
         val touchCount = touchEvents.get()
         val avgTouchUs = if (touchCount == 0L) 0L else touchLatencyTotalUs.get() / touchCount
+        val dispatchCount = touchDispatchCount.get()
+        val avgTouchDispatchUs = if (dispatchCount == 0L) 0L else touchDispatchTotalUs.get() / dispatchCount
+        val reconnectCount = reconnectAttempts.get()
+        val reconnectSuccessRate = if (reconnectCount == 0L) 0 else reconnectSuccesses.get() * 100L / reconnectCount
         val aa = aaSize.get()?.let { "${it.first}x${it.second}" } ?: "unknown"
         val car = carSize.get()?.let { "${it.first}x${it.second}" } ?: "unknown"
         return "mode=${mode.get()} connections=${connectionCount.get()} lastConnectionMs=${lastConnectionMs.get()} " +
             "aaSize=$aa carSize=$car aaFrames=${aaFrames.get()} aaRendered=${aaRenderedFrames.get()} " +
             "aaDropped=${aaDroppedFrames.get()} directFrames=${directFrames.get()} directKeyframes=${directKeyframes.get()} " +
             "carFrames=${carFrames.get()} carDropped=${carDroppedFrames.get()} touchEvents=$touchCount " +
-            "avgTouchLatencyUs=$avgTouchUs touchDispatchMaxUs=${touchDispatchMaxUs.get()} " +
+            "avgTouchLatencyUs=$avgTouchUs avgTouchDispatchUs=$avgTouchDispatchUs touchDispatchMaxUs=${touchDispatchMaxUs.get()} " +
             "audioBytes=${audioBytes.get()} audioQueuePeakMs=${audioQueuePeakMs.get()} " +
             "audioWriteAvgMs=${if (audioWriteCount.get() == 0L) 0 else audioWriteTotalMs.get() / audioWriteCount.get()} " +
             "audioWriteMaxMs=${audioWriteMaxMs.get()} aaFpsMilli=${aaFpsMilli.get()} aaLateFrames=${aaLateFrames.get()} " +
-            "reconnectAttempts=${reconnectAttempts.get()} reconnectSuccesses=${reconnectSuccesses.get()} reconnectFailures=${reconnectFailures.get()}"
+            "reconnectAttempts=$reconnectCount reconnectSuccesses=${reconnectSuccesses.get()} reconnectFailures=${reconnectFailures.get()} " +
+            "reconnectSuccessRatePct=$reconnectSuccessRate"
     }
 }
