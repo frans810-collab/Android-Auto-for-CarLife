@@ -144,11 +144,13 @@ class AaVideoDecoder(private val width: Int, private val height: Int) {
                 if (surface != null && config != null) startLocked()
                 if (!running.get()) {
                     missed++
+                    com.kurdautolink.app.core.BridgeMetrics.aaDropped()
                     return
                 }
             }
             if (mediaTek && surface?.isValid != true) {
                 DiagLog.w(tag, "Car projection surface became invalid during playback on MediaTek; resetting decoder for next frame | generation=$generation")
+                com.kurdautolink.app.core.BridgeMetrics.aaDropped()
                 stopLocked()
                 return
             }

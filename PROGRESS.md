@@ -119,3 +119,12 @@ Commercialization is recorded for later work only. No billing, license servers, 
 - Created and pushed a sanitized remote history with the same checkpoint messages. `app/src/main/assets/aa_hu_key.pem` and all APK files are excluded from every remote snapshot.
 - The Android Auto protocol key remains available only in the local project because the application loads it at runtime. The verified APK also remains local because it embeds that key.
 - GitHub verification reports the repository visibility as `private`. The remote backup contains source, documentation, progress history, and CI files without the protocol key or APK artifact.
+
+## 2026-12-19 Android Auto drop diagnostics
+
+- Counted Android Auto video frames dropped because the decoder surface is unavailable or invalid. The existing diagnostic report can now separate frames received from the phone, frames rendered, and frames lost at the decoder/surface boundary.
+- This is a measurement improvement only. It does not claim better vehicle performance until a physical report shows the actual drop count on the Hangsheng T3_3000C.
+- Focused decoder and metrics tests passed, followed by the complete JVM suite with **1,063 test cases and zero failures**.
+- Fresh APK artifact is `apk/kurd-auto-link-debug.apk`, 43,484,741 bytes, SHA-256 `674B95C99E73F5C214998B2EB114854079AF9F5C8148453718CC2725E300C479`.
+- APK metadata was inspected with Android build tools. It remains package `com.kurdautolink.app`, version `1.0.0`, minimum Android 10, target Android 16.
+- The APK is code- and test-verified only. No physical phone or Hangsheng T3_3000C session was available, so no vehicle-performance claim is added.
