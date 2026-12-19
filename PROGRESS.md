@@ -111,3 +111,11 @@ Commercialization is recorded for later work only. No billing, license servers, 
 - Firecrawl integration is accessible. A targeted developer search and source-page fetch verified current Open Headunit guidance, the FT Apache-2.0 license basis, and LibAuto's GPLv3 license boundary.
 - Added `docs/UPSTREAM_RESEARCH.md` with the verified sources and decisions. Open Headunit findings are being used as test variables and compatibility guidance. LibAuto remains a reference only and no GPLv3 code is being copied.
 - No completion percentage was increased for research alone. The current 33% overall figure still reflects implemented and tested local work, while physical vehicle evidence remains unavailable.
+
+## 2026-12-19 private GitHub backup
+
+- Created the private repository `https://github.com/frans810-collab/kurd-auto-link`.
+- Preserved the complete local repository and its 12 meaningful checkpoints. The local repository remains the development source of truth.
+- Created and pushed a sanitized remote history with the same checkpoint messages. `app/src/main/assets/aa_hu_key.pem` and all APK files are excluded from every remote snapshot.
+- The Android Auto protocol key remains available only in the local project because the application loads it at runtime. The verified APK also remains local because it embeds that key.
+- GitHub verification reports the repository visibility as `private`. The remote backup contains source, documentation, progress history, and CI files without the protocol key or APK artifact.
