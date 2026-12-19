@@ -516,7 +516,7 @@ class AaSession(
                     // First 8 bytes carry the presentation timestamp (microseconds) before the H.264 NAL payload.
                     val ts = Bytes.u64(body, 0)
                     mediaFrames++
-                    BridgeMetrics.aaFrame()
+                    BridgeMetrics.aaFrame(ts)
                     videoRecovery.frameReceived()
                     if (mediaFrames <= 3 || mediaFrames % 300 == 0L) DiagLog.d(tag, "Received H.264 video frame from phone | frame=$mediaFrames bytes=${body.size - 8} drawn=${decoder.frames.value}")
                     val key = 5 in AvcNalScan.types(body, 8)

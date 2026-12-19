@@ -23,6 +23,17 @@ object BridgeMetrics {
     private val touchLatencyTotalUs = AtomicLong(0L)
     private val audioBytes = AtomicLong(0L)
     private val audioQueuePeakMs = AtomicLong(0L)
+    private val audioWriteMaxMs = AtomicLong(0L)
+    private val audioWriteTotalMs = AtomicLong(0L)
+    private val audioWriteCount = AtomicLong(0L)
+    private val aaFrameTimes = AtomicLong(0L)
+    private val aaFpsMilli = AtomicLong(0L)
+    private val aaLateFrames = AtomicLong(0L)
+    private val touchDispatchTotalUs = AtomicLong(0L)
+    private val touchDispatchMaxUs = AtomicLong(0L)
+    private val reconnectAttempts = AtomicLong(0L)
+    private val reconnectSuccesses = AtomicLong(0L)
+    private val reconnectFailures = AtomicLong(0L)
     private val connectionCount = AtomicLong(0L)
     private val lastConnectionMs = AtomicLong(0L)
     private val aaSize = AtomicReference<Pair<Int, Int>?>(null)
@@ -44,7 +55,16 @@ object BridgeMetrics {
     fun aaNegotiated(width: Int, height: Int) { aaSize.set(width to height) }
     fun carNegotiated(width: Int, height: Int) { carSize.set(width to height) }
     fun setMode(value: String) { mode.set(value) }
-    fun aaFrame() { aaFrames.incrementAndGet() }
+    fun aaFrame(presentationUs: Long? = null) {
+        aaFrames.incrementAndGet()
+        val now = SystemClock.elapsedRealtimeNanos()
+        val previous = aaFrameTimes.getAndSet(now)
+        if (previous > 0L) {
+            val intervalNs = now - previous
+            if (intervalNs > 25_000_000L) aaLateFrames.incrementAndGet()
+            if (intervalNs in 1_000_000L..200_000_000L) aaFpsMilli.set(1_000_000_000_000L / intervalNs)
+        }
+    }
     fun aaRendered() { aaRenderedFrames.incrementAndGet() }
     fun aaDropped() { aaDroppedFrames.incrementAndGet() }
     fun directFrame(key: Boolean) {
@@ -65,6 +85,20 @@ object BridgeMetrics {
         audioBytes.addAndGet(bytes.toLong().coerceAtLeast(0L))
         if (queuedMs != null) audioQueuePeakMs.updateAndGet { maxOf(it, queuedMs.toLong()) }
     }
+    fun audioWrite(durationMs: Long) {
+        audioWriteCount.incrementAndGet()
+        audioWriteTotalMs.addAndGet(durationMs.coerceAtLeast(0L))
+        audioWriteMaxMs.updateAndGet { maxOf(it, durationMs.coerceAtLeast(0L)) }
+    }
+    fun touchDispatch(durationUs: Long) {
+        val value = durationUs.coerceAtLeast(0L)
+        touchDispatchTotalUs.addAndGet(value)
+        touchDispatchMaxUs.updateAndGet { maxOf(it, value) }
+    }
+    fun reconnectAttempt(success: Boolean) {
+        reconnectAttempts.incrementAndGet()
+        if (success) reconnectSuccesses.incrementAndGet() else reconnectFailures.incrementAndGet()
+    }
 
     fun summary(): String {
         val touchCount = touchEvents.get()
@@ -75,6 +109,10 @@ object BridgeMetrics {
             "aaSize=$aa carSize=$car aaFrames=${aaFrames.get()} aaRendered=${aaRenderedFrames.get()} " +
             "aaDropped=${aaDroppedFrames.get()} directFrames=${directFrames.get()} directKeyframes=${directKeyframes.get()} " +
             "carFrames=${carFrames.get()} carDropped=${carDroppedFrames.get()} touchEvents=$touchCount " +
-            "avgTouchLatencyUs=$avgTouchUs audioBytes=${audioBytes.get()} audioQueuePeakMs=${audioQueuePeakMs.get()}"
+            "avgTouchLatencyUs=$avgTouchUs touchDispatchMaxUs=${touchDispatchMaxUs.get()} " +
+            "audioBytes=${audioBytes.get()} audioQueuePeakMs=${audioQueuePeakMs.get()} " +
+            "audioWriteAvgMs=${if (audioWriteCount.get() == 0L) 0 else audioWriteTotalMs.get() / audioWriteCount.get()} " +
+            "audioWriteMaxMs=${audioWriteMaxMs.get()} aaFpsMilli=${aaFpsMilli.get()} aaLateFrames=${aaLateFrames.get()} " +
+            "reconnectAttempts=${reconnectAttempts.get()} reconnectSuccesses=${reconnectSuccesses.get()} reconnectFailures=${reconnectFailures.get()}"
     }
 }

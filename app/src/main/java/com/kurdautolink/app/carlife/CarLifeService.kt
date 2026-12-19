@@ -397,6 +397,7 @@ class CarLifeService : Service() {
     @Volatile private var maxQueuedSound = SOUND_BYTES_PER_SECOND * Prefs.DEFAULT_AUDIO_BUFFER_SECONDS
     private val musicBufferPeak = MusicBufferPeak()
     private val queuedBytes = java.util.concurrent.atomic.AtomicInteger(0)
+    private val audioPacer = com.kurdautolink.app.core.RealtimeAudioPacer(SOUND_BYTES_PER_SECOND)
     private val skippedBytes = java.util.concurrent.atomic.AtomicLong(0)
     private val caughtUpBytes = java.util.concurrent.atomic.AtomicLong(0)
     @Volatile private var writer: Thread? = null
@@ -473,6 +474,7 @@ class CarLifeService : Service() {
     }
 
     private fun catchUp(reason: String) {
+        audioPacer.reset()
         musicBufferPeak.discontinuity()
         var dropped = 0L
         while (true) {
@@ -509,10 +511,20 @@ class CarLifeService : Service() {
                     if (s.mediaIdle()) DiagLog.i(tag, "Car audio stream became idle, notified head unit that media paused")
                     continue
                 }
+                val waitNs = audioPacer.delayBefore(pcm.size)
+                if (waitNs > 0L) {
+                    try {
+                        Thread.sleep(waitNs / 1_000_000L, (waitNs % 1_000_000L).toInt())
+                    } catch (_: InterruptedException) {
+                        break
+                    }
+                }
                 val first = !s.musicOpen
                 val writeAt = System.nanoTime()
                 s.sendAudio(pcm)
-                slowestWrite = maxOf(slowestWrite, (System.nanoTime() - writeAt) / 1_000_000)
+                val writeMs = (System.nanoTime() - writeAt) / 1_000_000
+                BridgeMetrics.audioWrite(writeMs)
+                slowestWrite = maxOf(slowestWrite, writeMs)
                 if (first && s.musicOpen) DiagLog.i(tag, "Car audio stream started, notified head unit that media is playing")
                 val now = android.os.SystemClock.elapsedRealtime()
                 if (now - windowAt >= SOUND_REPORT_MS) {
@@ -1695,6 +1707,7 @@ class CarLifeService : Service() {
             session = s
         }
         sessionLink = l
+        audioPacer.reset()
         songInfoAt = 0L
         s.allowSongInfo(!songInfoSuspended)
         s.onVideoConfig = { plan -> onVideoConfig(plan) }
@@ -2149,6 +2162,15 @@ class CarLifeService : Service() {
      * (either virtual car display or letterboxed phone screen), or finally FT's car UI.
      */
     private fun routeTouch(raw: CarTouch) {
+        val startedAt = System.nanoTime()
+        try {
+            routeTouchInternal(raw)
+        } finally {
+            BridgeMetrics.touchDispatch((System.nanoTime() - startedAt) / 1_000L)
+        }
+    }
+
+    private fun routeTouchInternal(raw: CarTouch) {
         BridgeMetrics.touch()
         val st = _state.value
         val (x, y) = carDisplay.toContent(raw.x, raw.y)

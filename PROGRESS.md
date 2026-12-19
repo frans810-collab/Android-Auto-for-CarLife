@@ -18,15 +18,15 @@ The product goal is a background connection bridge that carries genuine Android 
 
 These percentages measure verified work toward the new product goal. Source volume and placeholder code do not count as completed work.
 
-- Overall project completion: 29%
+- Overall project completion: 31%
 - Genuine Android Auto integration: 15%
 - Vehicle connectivity: 13%
 - Resolution and display quality: 12%
-- Performance and responsiveness: 13%
-- Audio and controls: 10%
-- Connection reliability: 8%
+- Performance and responsiveness: 16%
+- Audio and controls: 12%
+- Connection reliability: 10%
 - User interface and settings: 40%
-- Testing and production readiness: 20%
+- Testing and production readiness: 22%
 
 ## 2026-12-18 implementation update
 
@@ -53,6 +53,15 @@ These percentages measure verified work toward the new product goal. Source volu
 - Fresh APK artifact is `apk/kurd-auto-link-debug.apk`, 43,344,053 bytes, SHA-256 `123AD595AA784320B3E115325BD180748D55CE6650E16DF00111AA9487AA0816`.
 - APK metadata was inspected with Android build tools. It remains package `com.kurdautolink.app`, version `1.0.0`, minimum Android 10, target Android 16.
 - Direct relay is still experimental until a real CarLife head unit accepts the stream and sustained audio, touch, frame-rate, and reconnect measurements are captured.
+
+## 2026-12-19 timing and reliability update
+
+- Added a real-time PCM pacer for the CarLife media writer. It uses a short bounded lead and spaces writes according to 48 kHz stereo PCM duration. It resets on catch-up flushes and new sessions.
+- Added bridge diagnostics for Android Auto frame cadence, late frame intervals, audio write duration, touch dispatch duration, and reconnect attempts and outcomes.
+- Added deterministic audio-pacer tests. The complete JVM suite passes 1,056 tests.
+- Fresh APK artifact is `apk/kurd-auto-link-debug.apk`, 43,484,741 bytes, SHA-256 `8A0D49B62C156357759AD3069AB102976C3FCD9D44D0E073761402E9C166905E`.
+- APK metadata remains package `com.kurdautolink.app`, version `1.0.0`, minimum Android 10, target Android 16.
+- These timing improvements are code- and test-verified only. They do not prove sustained 60 FPS, audio synchronization, touch latency, or reconnect stability on the target head unit until physical measurements are collected.
 
 ## 2026-12-19 test and bridge-flow update
 

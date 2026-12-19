@@ -4,6 +4,7 @@ import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.withTimeoutOrNull
+import com.kurdautolink.app.core.BridgeMetrics
 
 /**
  * Coordinates the Android Auto connection loop with exponential-style backoff on failures
@@ -24,6 +25,7 @@ internal class AaReconnect {
         var failures = 0
         while (currentCoroutineContext().isActive) {
             val connected = attempt()
+            BridgeMetrics.reconnectAttempt(connected)
             val wait = if (connected) {
                 failures = 0
                 3000L
