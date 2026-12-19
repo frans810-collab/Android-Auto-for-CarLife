@@ -104,3 +104,10 @@ These percentages measure verified work toward the new product goal. Source volu
 ## Future commercialization phase
 
 Commercialization is recorded for later work only. No billing, license servers, payments, or paywalls are being implemented now. The future phase will audit dependency licenses, Play policy, billing, purchase restoration, offline entitlement handling, developer builds, and separate licensing modules so the bridge core remains independent of monetization.
+
+## 2026-12-19 GitHub and Firecrawl integration audit
+
+- GitHub integration is accessible and authenticated as `frans810-collab`. The linked account currently exposes no repositories through the connector, so no remote repository was created.
+- Firecrawl integration is accessible. A targeted developer search and source-page fetch verified current Open Headunit guidance, the FT Apache-2.0 license basis, and LibAuto's GPLv3 license boundary.
+- Added `docs/UPSTREAM_RESEARCH.md` with the verified sources and decisions. Open Headunit findings are being used as test variables and compatibility guidance. LibAuto remains a reference only and no GPLv3 code is being copied.
+- No completion percentage was increased for research alone. The current 33% overall figure still reflects implemented and tested local work, while physical vehicle evidence remains unavailable.
