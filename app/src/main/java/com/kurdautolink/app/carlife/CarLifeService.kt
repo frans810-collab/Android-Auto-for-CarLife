@@ -45,6 +45,7 @@ import com.kurdautolink.app.core.CarVoiceAssistant
 import com.kurdautolink.app.core.CarAudioBus
 import com.kurdautolink.app.core.CarBluetoothReconnect
 import com.kurdautolink.app.core.DiagLog
+import com.kurdautolink.app.core.BridgeMetrics
 import com.kurdautolink.app.core.CarProtocol
 import com.kurdautolink.app.supercast.SuperCast
 import com.kurdautolink.app.core.DiagSnapshot
@@ -339,6 +340,7 @@ class CarLifeService : Service() {
     private val mirror = PhoneMirror()
     @Volatile private var session: CarLifeSession? = null
     private var sessionLink: CarLifeLink? = null
+    @Volatile private var directAaVideo = false
     @Volatile private var wifiCommandGroup: Pair<CarFinder, Long>? = null
     private val navigationPreferenceListener = android.content.SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
         if (key == "carAudioBufferSeconds" || key == null) maxQueuedSound = SOUND_BYTES_PER_SECOND * prefs.carAudioBufferSeconds
@@ -500,6 +502,7 @@ class CarLifeService : Service() {
                     break
                 }
                 if (pcm != null) queuedBytes.addAndGet(-pcm.size)
+                BridgeMetrics.audio(pcm?.size ?: 0, (queuedBytes.get() * 1000L / SOUND_BYTES_PER_SECOND).toInt())
                 val s = session ?: continue
                 if (pcm == null) {
                     if (s.mediaIdle()) DiagLog.i(tag, "Car audio stream became idle, notified head unit that media paused")
@@ -735,6 +738,16 @@ class CarLifeService : Service() {
                         .createNotificationChannel(NotificationChannel(CHANNEL, Lang.str(R.string.channel_projection), NotificationManager.IMPORTANCE_LOW))
                 }
                 if (_state.value.running) updateNotification(note)
+            }
+        }
+        AaHeadUnitService.onEncodedVideoConfig = { config ->
+            if (directAaVideo) session?.videoConfig(config)
+        }
+        AaHeadUnitService.onEncodedVideoFrame = { bytes, offset, length, key, _ ->
+            val active = session
+            if (directAaVideo && active != null) {
+                BridgeMetrics.directFrame(key)
+                active.videoFrame(bytes, offset, length, key)
             }
         }
     }
@@ -1698,6 +1711,10 @@ class CarLifeService : Service() {
         s.onMusicControl = { play -> carMusic(play) }
         s.onSongInfo = { songInfoAt = android.os.SystemClock.elapsedRealtime() }
         s.onClosed = { reason ->
+            if (session === s) {
+                directAaVideo = false
+                AaHeadUnitService.setVideoDecodeEnabled(true)
+            }
             if (session === s) finishMusicBufferHistory()
             if (l === wifiLink) {
                 wifiCommandGroup = null
@@ -1895,6 +1912,20 @@ class CarLifeService : Service() {
 
     private fun onVideoConfig(plan: VideoPlan) {
         val s = session ?: return
+        val aaDisplay = AaHeadUnitService.current?.displayConfig
+        val direct = aaDisplay != null && aaDisplay.width == plan.streamWidth && aaDisplay.height == plan.streamHeight &&
+            prefs.aaOnly && prefs.videoSize == VideoPlans.SIZE_CAR
+        directAaVideo = direct
+        BridgeMetrics.carNegotiated(plan.streamWidth, plan.streamHeight)
+        if (direct) {
+            BridgeMetrics.setMode("direct-video-ready")
+            AaHeadUnitService.setVideoDecodeEnabled(false)
+            DiagLog.i(tag, "Using direct encoded Android Auto video relay into CarLife | size=${plan.streamWidth}x${plan.streamHeight} fps=${plan.fps}")
+            updateNotification({ Lang.str(R.string.note_projecting, plan.streamWidth, plan.streamHeight) })
+            soundToCar()
+            return
+        }
+        BridgeMetrics.setMode("decoded-fallback")
         carDisplay.start(
             plan,
             onConfig = { cfg -> s.videoConfig(cfg) },
@@ -1927,6 +1958,8 @@ class CarLifeService : Service() {
     }
 
     private fun onStopVideo() {
+        directAaVideo = false
+        AaHeadUnitService.setVideoDecodeEnabled(true)
         mirrorClose()
         CarPlayer.stopVideo()
         carDisplay.stop()
@@ -2106,6 +2139,7 @@ class CarLifeService : Service() {
      * (either virtual car display or letterboxed phone screen), or finally FT's car UI.
      */
     private fun routeTouch(raw: CarTouch) {
+        BridgeMetrics.touch()
         val st = _state.value
         val (x, y) = carDisplay.toContent(raw.x, raw.y)
         val second = if (raw.x2 >= 0 && raw.y2 >= 0) carDisplay.toContent(raw.x2, raw.y2) else -1 to -1

@@ -231,6 +231,14 @@ class CarLifeSession(
         videoFrameWithHeaderSpace(packet, key)
     }
 
+    /** Copies an encoded H.264 access unit directly into the CarLife stream packet. */
+    fun videoFrame(frame: ByteArray, offset: Int, length: Int, key: Boolean) {
+        require(offset >= 0 && length >= 0 && offset <= frame.size && length <= frame.size - offset)
+        val packet = ByteArray(CarLifeProtocol.HEAD_STREAM + length)
+        frame.copyInto(packet, CarLifeProtocol.HEAD_STREAM, offset, offset + length)
+        videoFrameWithHeaderSpace(packet, key)
+    }
+
     /** Takes ownership of an encoded frame with HEAD_STREAM bytes reserved before its payload. */
     internal fun videoFrameWithHeaderSpace(packet: ByteArray, key: Boolean) = feed.frame(packet, key)
 
@@ -241,6 +249,7 @@ class CarLifeSession(
 
     private fun videoPacket(frame: ByteArray) {
         frames++
+        com.kurdautolink.app.core.BridgeMetrics.carFrame()
         if (frames <= 3 || frames % 300 == 0L) DiagLog.d(tag, "Sent video frame to head unit | frame=$frames bytes=${frame.size - CarLifeProtocol.HEAD_STREAM} encrypted=${crypto.active}")
         val packet = crypto.encryptOut(frame, CarLifeProtocol.HEAD_STREAM)
         CarLifeFraming.putStreamHeader(packet, CarLifeProtocol.VIDEO_DATA, videoClock())

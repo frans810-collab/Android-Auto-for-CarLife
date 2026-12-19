@@ -196,7 +196,8 @@ class Prefs private constructor(context: Context, val profileId: String, private
     var aaServerStartLabel: String get() = str("aaServerStartLabel", ""); set(v) = set("aaServerStartLabel", v)
     var aaServerStopLabel: String get() = str("aaServerStopLabel", ""); set(v) = set("aaServerStopLabel", v)
     var aaAutoStart: Boolean get() = bool("aaAutoStart", false); set(v) = set("aaAutoStart", v)
-    var aaOnly: Boolean get() = bool("aaOnly", false); set(v) = set("aaOnly", v)
+    // Bridge-only is the default product mode. Set false to restore the legacy car launcher.
+    var aaOnly: Boolean get() = bool("aaOnly", true); set(v) = set("aaOnly", v)
     var analytics: Boolean get() = bool("analytics", true); set(v) = set("analytics", v)
     var updateCheckedAt: Long get() = lng("update_checked_at", 0L); set(v) = set("update_checked_at", v)
     var updateSkipped: String get() = str("update_skipped", ""); set(v) = set("update_skipped", v)

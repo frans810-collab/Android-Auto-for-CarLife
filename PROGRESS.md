@@ -10,21 +10,39 @@ The product goal is a background connection bridge that carries genuine Android 
 - Git was initialized in this project with baseline commit `49257fb`.
 - The existing source contains Android Auto head-unit server code, CarLife transport code, experimental ICCOA code, media and microphone paths, input handling, diagnostics, and 141 JVM test source files.
 - A debug APK had already compiled, but no physical phone or Hangsheng T3_3000C session has been verified.
+- The first direct encoded H.264 relay path is now implemented for matching Android Auto and CarLife resolutions. The decoded virtual-display path remains the fallback.
+- Bridge metrics now record negotiated sizes, frame counts, direct-relay use, touch timing, audio queue peaks, and connection duration.
 - The existing project is derived from the Apache-2.0 FT implementation. Attribution and license files are retained.
 
 ## Weighted completion snapshot
 
 These percentages measure verified work toward the new product goal. Source volume and placeholder code do not count as completed work.
 
-- Overall project completion: 20%
-- Genuine Android Auto integration: 10%
+- Overall project completion: 22%
+- Genuine Android Auto integration: 13%
 - Vehicle connectivity: 12%
 - Resolution and display quality: 10%
 - Performance and responsiveness: 8%
 - Audio and controls: 10%
 - Connection reliability: 5%
 - User interface and settings: 25%
-- Testing and production readiness: 8%
+- Testing and production readiness: 10%
+
+## 2026-12-18 implementation update
+
+- Bridge-only mode is now the default preference while the older car launcher remains available by turning the preference off.
+- Direct video relay is enabled only when Android Auto and CarLife negotiate matching dimensions and the CarLife stream is using automatic car sizing. Otherwise the existing hardware-decoded fallback remains active.
+- This implementation has been compiled only after the next build completes. It has not been physically tested on the target phone or vehicle.
+
+## 2026-12-19 recovery and build verification
+
+- The Gradle environment was recovered by launching the existing Gradle 8.14 wrapper with the installed JDK 22 and offline dependency cache.
+- A clean `:app:assembleGithubDebug` completed successfully after adding the missing H.264 NAL scanner import and implementation.
+- Fresh APK artifact is `apk/kurd-auto-link-debug.apk`, 42,464,432 bytes, SHA-256 `53C1F51AB973A165691E2BCC435A3048EE0F3AEEC8908E35B88797F0243EBB9B`.
+- APK metadata was inspected with Android build tools. It is a debug build for package `com.kurdautolink.app`, version `1.0.0`, minimum Android 10, target Android 16.
+- JVM test sources compile, but `:app:testGithubDebugUnitTest` remains stuck during test execution and produced no result XML. No automated test pass is claimed.
+- Connection duration measurement now closes when an Android Auto session ends.
+- No phone, emulator, CarLife session, or Hangsheng T3_3000C vehicle test has been performed.
 
 ## Next verification gates
 

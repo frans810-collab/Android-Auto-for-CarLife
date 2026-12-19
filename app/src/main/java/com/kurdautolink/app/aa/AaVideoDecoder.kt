@@ -251,6 +251,7 @@ class AaVideoDecoder(private val width: Int, private val height: Int) {
                     try {
                         c.releaseOutputBuffer(idx, true)
                         _frames.value = _frames.value + 1
+                        com.kurdautolink.app.core.BridgeMetrics.aaRendered()
                         if (firstFrame) {
                             firstFrame = false
                             DiagLog.i(tag, "Rendered first decoded Android Auto video frame on car surface | generation=$mine ${diagnosticState()}")

@@ -123,6 +123,7 @@ object DiagSnapshot {
         add(line("car protocol") { Prefs(c).carProtocol.id })
         add(line("iccoa state") { com.kurdautolink.app.iccoa.IccoaService.state.value })
         add(line("android auto bridge state") { AaHeadUnitService.state.value })
+        add(line("bridge metrics") { BridgeMetrics.summary() })
     }
 
     /** Returns modified user preferences, redacting secrets and location keys unless coordinate logging is enabled. */

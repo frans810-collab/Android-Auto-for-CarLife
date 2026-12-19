@@ -8,6 +8,8 @@ import com.kurdautolink.app.core.CarAudioBus
 import com.kurdautolink.app.core.CarCallRoute
 import com.kurdautolink.app.core.CarInfo
 import com.kurdautolink.app.core.CarProtocol
+import com.kurdautolink.app.core.BridgeMetrics
+import com.kurdautolink.app.core.AvcNalScan
 import com.kurdautolink.app.core.DiagLog
 import com.kurdautolink.app.core.Prefs
 import com.kurdautolink.app.core.ProtoReader
@@ -102,7 +104,10 @@ class AaSession(
             runCatching { CarAudioBus.end(AaProtocol.CH_SYSTEM_AUDIO) }
             runCatching { synchronized(navigation) { AaHeadUnitService.onNavigation?.invoke(navigation.reset()) } }
             synchronized(music) { AaHeadUnitService.publishMusic(music.reset()) }
-            try { decoder.reset() } finally { onClosed(reason) }
+            try { decoder.reset() } finally {
+                BridgeMetrics.connectionEnded()
+                onClosed(reason)
+            }
         }
     )
     private var videoSession = 0
@@ -110,6 +115,8 @@ class AaSession(
     private val audioMeasured = HashSet<Int>()
     private var mediaFrames = 0L
     private var videoStreamGeneration = 0L
+    @Volatile private var decodeVideo = true
+    private var lastVideoConfig: ByteArray? = null
     private val _phase = MutableStateFlow(Phase.CONNECTED)
     /** Current AA protocol handshake/streaming phase. */
     val phase: StateFlow<Phase> = _phase
@@ -199,6 +206,13 @@ class AaSession(
     /** Closes the session with [reason], interrupting I/O and invoking cleanup once. */
     fun close(reason: String) {
         lifecycle.close(reason)
+    }
+
+    /** Enables or bypasses the phone-side AA decoder for direct encoded-video relay. */
+    fun setVideoDecodeEnabled(enabled: Boolean) {
+        decodeVideo = enabled
+        if (enabled) lastVideoConfig?.let { decoder.onConfig(it) } else decoder.stop()
+        DiagLog.i(tag, "Android Auto phone-side video decoder ${if (enabled) "enabled" else "bypassed for direct relay"}")
     }
 
     private fun sendPlain(channel: Int, id: Int, body: ByteArray, control: Boolean) = send(channel, id, body, false, control)
@@ -293,6 +307,7 @@ class AaSession(
                 DiagLog.i(tag, "Received Android Auto service discovery request from phone | device='${_deviceName.value}'")
                 val display = AaDisplayConfig(prefs.aaWidth, prefs.aaHeight, prefs.aaDensity, prefs.aaControlsLeft)
                 displayConfig = display
+                BridgeMetrics.aaNegotiated(display.width, display.height)
                 DiagLog.i(tag, "Advertising head-unit display capabilities in service discovery response | size=${display.width}x${display.height} fps=${prefs.aaFps} requestedDensity=${display.density} effectiveDpi=${display.effectiveDpi} controlsLeft=${display.controlsLeft}")
                 sendEnc(
                     AaProtocol.CH_CONTROL, AaProtocol.SERVICE_DISCOVERY_RESPONSE,
@@ -490,7 +505,9 @@ class AaSession(
             }
             AaProtocol.AV_MEDIA_INDICATION -> {
                 DiagLog.i(tag, "Received H.264 video codec config (SPS/PPS) | bytes=${body.size}")
-                decoder.onConfig(body)
+                lastVideoConfig = body.copyOf()
+                if (decodeVideo) decoder.onConfig(body)
+                AaHeadUnitService.onEncodedVideoConfig?.invoke(body)
                 sendEnc(AaProtocol.CH_VIDEO, AaProtocol.AV_MEDIA_ACK, AaMessages.mediaAck(videoSession))
             }
             AaProtocol.AV_MEDIA_WITH_TIMESTAMP -> {
@@ -499,9 +516,12 @@ class AaSession(
                     // First 8 bytes carry the presentation timestamp (microseconds) before the H.264 NAL payload.
                     val ts = Bytes.u64(body, 0)
                     mediaFrames++
+                    BridgeMetrics.aaFrame()
                     videoRecovery.frameReceived()
                     if (mediaFrames <= 3 || mediaFrames % 300 == 0L) DiagLog.d(tag, "Received H.264 video frame from phone | frame=$mediaFrames bytes=${body.size - 8} drawn=${decoder.frames.value}")
-                    decoder.onFrame(body, ts, offset = 8)
+                    val key = 5 in AvcNalScan.types(body, 8)
+                    AaHeadUnitService.onEncodedVideoFrame?.invoke(body, 8, body.size - 8, key, ts)
+                    if (decodeVideo) decoder.onFrame(body, ts, offset = 8)
                 }
                 sendEnc(AaProtocol.CH_VIDEO, AaProtocol.AV_MEDIA_ACK, AaMessages.mediaAck(videoSession))
             }

@@ -21,6 +21,7 @@ import com.kurdautolink.app.core.ServiceLaunches
 import com.kurdautolink.app.MainActivity
 import com.kurdautolink.app.carlife.NetUtil
 import com.kurdautolink.app.core.DiagLog
+import com.kurdautolink.app.core.BridgeMetrics
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -98,6 +99,11 @@ class AaHeadUnitService : Service() {
 
         @Volatile var onCarMicWanted: ((Boolean) -> Unit)? = null
         @Volatile var onNavigation: ((com.kurdautolink.app.core.NavigationInfo) -> Unit)? = null
+        @Volatile var onEncodedVideoConfig: ((ByteArray) -> Unit)? = null
+        @Volatile var onEncodedVideoFrame: ((ByteArray, Int, Int, Boolean, Long) -> Unit)? = null
+
+        /** Switches the phone-side decoder on or off without changing the AA wire session. */
+        fun setVideoDecodeEnabled(enabled: Boolean) { current?.setVideoDecodeEnabled(enabled) }
 
         /** Starts the head-unit foreground service when auto-connect is enabled in preferences. */
         fun start(context: Context, bluetooth: Boolean) {
@@ -299,6 +305,7 @@ class AaHeadUnitService : Service() {
                         }
                     }
                 }
+                BridgeMetrics.connectionStarted()
                 sessionScope.launch {
                     session.phase.collect { p ->
                         connections.withCurrent(session) {
@@ -358,6 +365,8 @@ class AaHeadUnitService : Service() {
         decoder?.reset()
         decoder = null
         videoFocusOwner.select(AaVideoFocus.PROJECTED)
+        onEncodedVideoConfig = null
+        onEncodedVideoFrame = null
         _state.value = AaState()
     }
 
