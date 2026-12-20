@@ -18,7 +18,7 @@ The product goal is a background connection bridge that carries genuine Android 
 
 These percentages measure verified work toward the new product goal. Source volume and placeholder code do not count as completed work.
 
-- Overall project completion: 34%
+- Overall project completion: 35%
 - Genuine Android Auto integration: 15%
 - Vehicle connectivity: 13%
 - Resolution and display quality: 12%
@@ -26,7 +26,7 @@ These percentages measure verified work toward the new product goal. Source volu
 - Audio and controls: 12%
 - Connection reliability: 16%
 - User interface and settings: 40%
-- Testing and production readiness: 25%
+- Testing and production readiness: 26%
 
 ## 2026-12-18 implementation update
 
@@ -147,3 +147,12 @@ Commercialization is recorded for later work only. No billing, license servers, 
 - Fresh APK artifact is `apk/kurd-auto-link-debug.apk`, 43,484,741 bytes, SHA-256 `8FC938A9AF401D0F4E2C2551A491BCF5C32A5DC33DAEFE2C8FCF2B09BE470118`.
 - APK metadata was inspected with Android build tools. It is a debug build for package `com.kurdautolink.app`, version `1.0.0`, minimum Android 10, target Android 16.
 - This improves the evidence available for physical testing. No phone, emulator, CarLife session, or Hangsheng T3_3000C vehicle session was available, so vehicle connectivity, sustained 60 FPS, audio synchronization, and everyday-use readiness remain unverified.
+## 2026-12-20 repeatable physical vehicle test plan
+
+- Centralized the Hangsheng T3_3000C physical-test checklist in a tested plan used by every exported diagnostic ZIP.
+- Added explicit baseline, parked reconnect, sustained 30-minute, and planned-drive evidence steps. The plan also records phone thermal and battery state, negotiated sizes, frame timing, dropped frames, touch timing, audio write timing, reconnect counters, and connection duration.
+- The plan is preparation guidance only. It does not claim compatibility or everyday readiness until reports are collected from the actual phone and head unit.
+- The complete JVM suite passed **1,065 test cases with zero failures**.
+- Fresh APK artifact is `apk/kurd-auto-link-debug.apk`, 43,484,741 bytes, SHA-256 `0992A0D4175A48E71187EE90A80F8F2776E28647E96579893FF68DA0D2F01D34`.
+- APK metadata was inspected with Android build tools. It is a debug build for package `com.kurdautolink.app`, version `1.0.0`, minimum Android 10, target Android 16.
+- No phone, emulator, CarLife session, or Hangsheng T3_3000C vehicle session was available. Vehicle connectivity, sustained 60 FPS, audio synchronization, and everyday-use readiness remain unverified.

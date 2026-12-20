@@ -118,17 +118,7 @@ object DiagReport {
         section("physical vehicle test", physicalVehicleTestGuide())
     }
 
-    private fun physicalVehicleTestGuide(): List<String> = listOf(
-        "target: Hangsheng T3_3000C in Toyota Corolla Levin",
-        "purpose: record evidence for the bridge before judging everyday readiness",
-        "before: install this APK, enable the required Android Auto and accessibility permissions, and keep the phone charged",
-        "connect: start with the vehicle parked, use the configured CarLife path, and wait for the Android Auto screen",
-        "measure: note negotiated AA and car sizes, aaFpsMilli, aaLateFrames, carDropped, avgTouchDispatchUs, audioWriteAvgMs, audioWriteMaxMs, reconnect counters, and connection duration fields",
-        "reconnect: end and restore the vehicle link three times while parked, then export a fresh diagnostic ZIP after the final session",
-        "sustained: leave navigation and audio active for at least 30 minutes and export another report",
-        "pass evidence: no unexplained disconnect, no growing dropped-frame count, stable audio, responsive touch, matching negotiated sizes, and a longest session covering the planned drive",
-        "limitation: this checklist is preparation only. It does not mark the vehicle or APK as tested until the reports are collected from the actual head unit"
-    )
+    private fun physicalVehicleTestGuide(): List<String> = PhysicalVehicleTestPlan.lines()
 
     /** Formats up to 25 historical process exits (API 30+), attaching bounded traces for up to 4 ANRs/native crashes. */
     private fun exits(c: Context): String = buildString {
