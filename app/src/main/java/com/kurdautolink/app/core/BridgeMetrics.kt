@@ -43,6 +43,10 @@ object BridgeMetrics {
     private val reconnectMaxAttemptMs = AtomicLong(0L)
     private val reconnectExceptions = AtomicLong(0L)
     private val reconnectRefusals = AtomicLong(0L)
+    private val reconnectEpisodeStartedAt = AtomicLong(0L)
+    private val reconnectLastRecoveryMs = AtomicLong(0L)
+    private val reconnectTotalRecoveryMs = AtomicLong(0L)
+    private val reconnectMaxRecoveryMs = AtomicLong(0L)
     private val connectionCount = AtomicLong(0L)
     private val totalConnectionMs = AtomicLong(0L)
     private val shortestConnectionMs = AtomicLong(Long.MAX_VALUE)
@@ -131,8 +135,16 @@ object BridgeMetrics {
         if (success) {
             reconnectSuccesses.incrementAndGet()
             reconnectConsecutiveFailures.set(0L)
+            val episodeStarted = reconnectEpisodeStartedAt.getAndSet(0L)
+            if (episodeStarted > 0L) {
+                val recovery = (SystemClock.elapsedRealtime() - episodeStarted).coerceAtLeast(0L)
+                reconnectLastRecoveryMs.set(recovery)
+                reconnectTotalRecoveryMs.addAndGet(recovery)
+                reconnectMaxRecoveryMs.updateAndGet { maxOf(it, recovery) }
+            }
         } else {
             reconnectFailures.incrementAndGet()
+            reconnectEpisodeStartedAt.compareAndSet(0L, SystemClock.elapsedRealtime())
             if (timedOut) reconnectTimeouts.incrementAndGet()
             if (exception) reconnectExceptions.incrementAndGet() else if (!timedOut) reconnectRefusals.incrementAndGet()
             val consecutive = reconnectConsecutiveFailures.incrementAndGet()
@@ -149,6 +161,8 @@ object BridgeMetrics {
         val reconnectSuccessRate = if (reconnectCount == 0L) 0 else reconnectSuccesses.get() * 100L / reconnectCount
         val reconnectFailureRate = if (reconnectCount == 0L) 0 else reconnectFailures.get() * 100L / reconnectCount
         val reconnectAverageAttemptMs = if (reconnectCount == 0L) 0 else reconnectTotalAttemptMs.get() / reconnectCount
+        val recoveryCount = reconnectSuccesses.get().coerceAtLeast(1L)
+        val reconnectAverageRecoveryMs = if (reconnectTotalRecoveryMs.get() == 0L) 0 else reconnectTotalRecoveryMs.get() / recoveryCount
         val aa = aaSize.get()?.let { "${it.first}x${it.second}" } ?: "unknown"
         val car = carSize.get()?.let { "${it.first}x${it.second}" } ?: "unknown"
         val connections = connectionCount.get()
@@ -171,6 +185,8 @@ object BridgeMetrics {
             "reconnectLastAttemptMs=${reconnectLastAttemptMs.get()} reconnectAverageAttemptMs=$reconnectAverageAttemptMs " +
             "reconnectMaxAttemptMs=${reconnectMaxAttemptMs.get()} reconnectLastOutcome=${reconnectLastOutcome.get()} " +
             "reconnectExceptions=${reconnectExceptions.get()} reconnectRefusals=${reconnectRefusals.get()} " +
+            "reconnectLastRecoveryMs=${reconnectLastRecoveryMs.get()} reconnectAverageRecoveryMs=$reconnectAverageRecoveryMs " +
+            "reconnectMaxRecoveryMs=${reconnectMaxRecoveryMs.get()} " +
             "reconnectSuccessRatePct=$reconnectSuccessRate reconnectFailureRatePct=$reconnectFailureRate"
     }
 }

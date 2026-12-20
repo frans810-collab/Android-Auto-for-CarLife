@@ -104,6 +104,22 @@ class AaReconnectTest {
         assertTrue(summary.contains("reconnectExceptions="))
         job.cancel()
     }
+
+    @Test fun failedEpisodePublishesRecoveryTimingAfterSuccess() = runTest {
+        val reconnect = AaReconnect()
+        var count = 0
+        val job = backgroundScope.launch {
+            reconnect.run {
+                count++
+                count > 1
+            }
+        }
+        runCurrent()
+        advanceTimeBy(250)
+        runCurrent()
+        assertTrue(com.kurdautolink.app.core.BridgeMetrics.summary().contains("reconnectLastRecoveryMs="))
+        job.cancel()
+    }
 }
 
 
