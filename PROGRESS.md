@@ -18,15 +18,15 @@ The product goal is a background connection bridge that carries genuine Android 
 
 These percentages measure verified work toward the new product goal. Source volume and placeholder code do not count as completed work.
 
-- Overall project completion: 33%
+- Overall project completion: 34%
 - Genuine Android Auto integration: 15%
 - Vehicle connectivity: 13%
 - Resolution and display quality: 12%
 - Performance and responsiveness: 17%
 - Audio and controls: 12%
-- Connection reliability: 14%
+- Connection reliability: 16%
 - User interface and settings: 40%
-- Testing and production readiness: 24%
+- Testing and production readiness: 25%
 
 ## 2026-12-18 implementation update
 
@@ -138,3 +138,12 @@ Commercialization is recorded for later work only. No billing, license servers, 
 - Fresh APK artifact is `apk/kurd-auto-link-debug.apk`, 43,484,741 bytes, SHA-256 `A9253095956384DFB828690B8D1D96DBD50FF9ACD24C0CA58D46351C07A4A18B`.
 - APK metadata remains package `com.kurdautolink.app`, version `1.0.0`, minimum Android 10, target Android 16.
 - This is code- and test-verified recovery behavior only. No physical Hangsheng reconnect session was available, so everyday-use readiness remains unchanged.
+
+## 2026-12-20 physical vehicle test readiness checkpoint
+
+- Added total, shortest, and longest observed connection-duration metrics to the bridge report. These values help verify whether reconnects and sustained sessions remain stable during a parked vehicle test and a planned drive.
+- Expanded the exported physical-test checklist to require connection-duration evidence and a longest session covering the planned drive.
+- Focused diagnostics tests passed. The complete JVM suite passed **1,064 test cases with zero failures**.
+- Fresh APK artifact is `apk/kurd-auto-link-debug.apk`, 43,484,741 bytes, SHA-256 `8FC938A9AF401D0F4E2C2551A491BCF5C32A5DC33DAEFE2C8FCF2B09BE470118`.
+- APK metadata was inspected with Android build tools. It is a debug build for package `com.kurdautolink.app`, version `1.0.0`, minimum Android 10, target Android 16.
+- This improves the evidence available for physical testing. No phone, emulator, CarLife session, or Hangsheng T3_3000C vehicle session was available, so vehicle connectivity, sustained 60 FPS, audio synchronization, and everyday-use readiness remain unverified.

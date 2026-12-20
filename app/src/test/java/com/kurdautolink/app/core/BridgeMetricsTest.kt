@@ -11,5 +11,7 @@ class BridgeMetricsTest {
         val summary = BridgeMetrics.summary()
         assertTrue(summary.contains("avgTouchDispatchUs="))
         assertTrue(summary.contains("reconnectSuccessRatePct="))
+        assertTrue(summary.contains("totalConnectionMs="))
+        assertTrue(summary.contains("longestConnectionMs="))
     }
 }

@@ -123,10 +123,10 @@ object DiagReport {
         "purpose: record evidence for the bridge before judging everyday readiness",
         "before: install this APK, enable the required Android Auto and accessibility permissions, and keep the phone charged",
         "connect: start with the vehicle parked, use the configured CarLife path, and wait for the Android Auto screen",
-        "measure: note negotiated AA and car sizes, aaFpsMilli, aaLateFrames, carDropped, avgTouchDispatchUs, audioWriteAvgMs, audioWriteMaxMs, and reconnect counters",
+        "measure: note negotiated AA and car sizes, aaFpsMilli, aaLateFrames, carDropped, avgTouchDispatchUs, audioWriteAvgMs, audioWriteMaxMs, reconnect counters, and connection duration fields",
         "reconnect: end and restore the vehicle link three times while parked, then export a fresh diagnostic ZIP after the final session",
         "sustained: leave navigation and audio active for at least 30 minutes and export another report",
-        "pass evidence: no unexplained disconnect, no growing dropped-frame count, stable audio, responsive touch, and matching negotiated sizes",
+        "pass evidence: no unexplained disconnect, no growing dropped-frame count, stable audio, responsive touch, matching negotiated sizes, and a longest session covering the planned drive",
         "limitation: this checklist is preparation only. It does not mark the vehicle or APK as tested until the reports are collected from the actual head unit"
     )
 

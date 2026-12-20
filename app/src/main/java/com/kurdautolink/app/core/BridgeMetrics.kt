@@ -39,6 +39,9 @@ object BridgeMetrics {
     private val reconnectConsecutiveFailures = AtomicLong(0L)
     private val reconnectMaxConsecutiveFailures = AtomicLong(0L)
     private val connectionCount = AtomicLong(0L)
+    private val totalConnectionMs = AtomicLong(0L)
+    private val shortestConnectionMs = AtomicLong(Long.MAX_VALUE)
+    private val longestConnectionMs = AtomicLong(0L)
     private val lastConnectionMs = AtomicLong(0L)
     private val aaSize = AtomicReference<Pair<Int, Int>?>(null)
     private val carSize = AtomicReference<Pair<Int, Int>?>(null)
@@ -52,7 +55,13 @@ object BridgeMetrics {
 
     fun connectionEnded() {
         val start = startedAt.getAndSet(0L)
-        if (start > 0L) lastConnectionMs.set((SystemClock.elapsedRealtime() - start).coerceAtLeast(0L))
+        if (start > 0L) {
+            val duration = (SystemClock.elapsedRealtime() - start).coerceAtLeast(0L)
+            lastConnectionMs.set(duration)
+            totalConnectionMs.addAndGet(duration)
+            shortestConnectionMs.updateAndGet { minOf(it, duration) }
+            longestConnectionMs.updateAndGet { maxOf(it, duration) }
+        }
         mode.set("idle")
     }
 
@@ -122,7 +131,10 @@ object BridgeMetrics {
         val reconnectSuccessRate = if (reconnectCount == 0L) 0 else reconnectSuccesses.get() * 100L / reconnectCount
         val aa = aaSize.get()?.let { "${it.first}x${it.second}" } ?: "unknown"
         val car = carSize.get()?.let { "${it.first}x${it.second}" } ?: "unknown"
-        return "mode=${mode.get()} connections=${connectionCount.get()} lastConnectionMs=${lastConnectionMs.get()} " +
+        val connections = connectionCount.get()
+        val shortest = if (shortestConnectionMs.get() == Long.MAX_VALUE) 0L else shortestConnectionMs.get()
+        return "mode=${mode.get()} connections=$connections lastConnectionMs=${lastConnectionMs.get()} " +
+            "totalConnectionMs=${totalConnectionMs.get()} shortestConnectionMs=$shortest longestConnectionMs=${longestConnectionMs.get()} " +
             "aaSize=$aa carSize=$car aaFrames=${aaFrames.get()} aaRendered=${aaRenderedFrames.get()} " +
             "aaDropped=${aaDroppedFrames.get()} directFrames=${directFrames.get()} directKeyframes=${directKeyframes.get()} " +
             "carFrames=${carFrames.get()} carDropped=${carDroppedFrames.get()} touchEvents=$touchCount " +
