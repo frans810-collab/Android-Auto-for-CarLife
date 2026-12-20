@@ -18,7 +18,7 @@ The product goal is a background connection bridge that carries genuine Android 
 
 These percentages measure verified work toward the new product goal. Source volume and placeholder code do not count as completed work.
 
-- Overall project completion: 35%
+- Overall project completion: 36%
 - Genuine Android Auto integration: 15%
 - Vehicle connectivity: 13%
 - Resolution and display quality: 12%
@@ -26,7 +26,7 @@ These percentages measure verified work toward the new product goal. Source volu
 - Audio and controls: 12%
 - Connection reliability: 16%
 - User interface and settings: 40%
-- Testing and production readiness: 26%
+- Testing and production readiness: 27%
 
 ## 2026-12-18 implementation update
 
@@ -156,3 +156,11 @@ Commercialization is recorded for later work only. No billing, license servers, 
 - Fresh APK artifact is `apk/kurd-auto-link-debug.apk`, 43,484,741 bytes, SHA-256 `0992A0D4175A48E71187EE90A80F8F2776E28647E96579893FF68DA0D2F01D34`.
 - APK metadata was inspected with Android build tools. It is a debug build for package `com.kurdautolink.app`, version `1.0.0`, minimum Android 10, target Android 16.
 - No phone, emulator, CarLife session, or Hangsheng T3_3000C vehicle session was available. Vehicle connectivity, sustained 60 FPS, audio synchronization, and everyday-use readiness remain unverified.
+## 2026-12-20 bridge diagnostic rate checkpoint
+
+- Added derived bridge evidence fields for Android Auto render percentage, CarLife drop percentage, audio write count, and reconnect failure percentage.
+- Updated the physical vehicle test plan to require these rates so the first Hangsheng report can distinguish transport loss, rendering loss, and audio pacing behavior.
+- Focused diagnostics tests passed, followed by the complete JVM suite with **1,065 test cases and zero failures**.
+- Fresh APK artifact is `apk/kurd-auto-link-debug.apk`, 43,484,741 bytes, SHA-256 `884B30343F4F19987FFA7A7DF3A800E53D90C3368942DF8DA5D0A9DAE5C4706D`.
+- APK metadata was inspected with Android build tools. It is a debug build for package `com.kurdautolink.app`, version `1.0.0`, minimum Android 10, target Android 16.
+- This improves diagnostic interpretation only. No physical phone, CarLife session, or Hangsheng T3_3000C session was available, so vehicle connectivity and everyday-use readiness remain unverified.

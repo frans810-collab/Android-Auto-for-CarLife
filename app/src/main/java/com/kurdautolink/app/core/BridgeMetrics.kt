@@ -129,21 +129,26 @@ object BridgeMetrics {
         val avgTouchDispatchUs = if (dispatchCount == 0L) 0L else touchDispatchTotalUs.get() / dispatchCount
         val reconnectCount = reconnectAttempts.get()
         val reconnectSuccessRate = if (reconnectCount == 0L) 0 else reconnectSuccesses.get() * 100L / reconnectCount
+        val reconnectFailureRate = if (reconnectCount == 0L) 0 else reconnectFailures.get() * 100L / reconnectCount
         val aa = aaSize.get()?.let { "${it.first}x${it.second}" } ?: "unknown"
         val car = carSize.get()?.let { "${it.first}x${it.second}" } ?: "unknown"
         val connections = connectionCount.get()
         val shortest = if (shortestConnectionMs.get() == Long.MAX_VALUE) 0L else shortestConnectionMs.get()
+        val received = aaFrames.get()
+        val renderRate = if (received == 0L) 0 else aaRenderedFrames.get() * 100L / received
+        val carReceived = carFrames.get()
+        val carDropRate = if (carReceived == 0L) 0 else carDroppedFrames.get() * 100L / carReceived
         return "mode=${mode.get()} connections=$connections lastConnectionMs=${lastConnectionMs.get()} " +
             "totalConnectionMs=${totalConnectionMs.get()} shortestConnectionMs=$shortest longestConnectionMs=${longestConnectionMs.get()} " +
-            "aaSize=$aa carSize=$car aaFrames=${aaFrames.get()} aaRendered=${aaRenderedFrames.get()} " +
+            "aaSize=$aa carSize=$car aaFrames=$received aaRendered=${aaRenderedFrames.get()} aaRenderRatePct=$renderRate " +
             "aaDropped=${aaDroppedFrames.get()} directFrames=${directFrames.get()} directKeyframes=${directKeyframes.get()} " +
-            "carFrames=${carFrames.get()} carDropped=${carDroppedFrames.get()} touchEvents=$touchCount " +
+            "carFrames=$carReceived carDropped=${carDroppedFrames.get()} carDropRatePct=$carDropRate touchEvents=$touchCount " +
             "avgTouchLatencyUs=$avgTouchUs avgTouchDispatchUs=$avgTouchDispatchUs touchDispatchMaxUs=${touchDispatchMaxUs.get()} " +
             "audioBytes=${audioBytes.get()} audioQueuePeakMs=${audioQueuePeakMs.get()} " +
-            "audioWriteAvgMs=${if (audioWriteCount.get() == 0L) 0 else audioWriteTotalMs.get() / audioWriteCount.get()} " +
+            "audioWriteCount=${audioWriteCount.get()} audioWriteAvgMs=${if (audioWriteCount.get() == 0L) 0 else audioWriteTotalMs.get() / audioWriteCount.get()} " +
             "audioWriteMaxMs=${audioWriteMaxMs.get()} aaFpsMilli=${aaFpsMilli.get()} aaLateFrames=${aaLateFrames.get()} " +
             "reconnectAttempts=$reconnectCount reconnectSuccesses=${reconnectSuccesses.get()} reconnectFailures=${reconnectFailures.get()} " +
             "reconnectTimeouts=${reconnectTimeouts.get()} reconnectMaxConsecutiveFailures=${reconnectMaxConsecutiveFailures.get()} " +
-            "reconnectSuccessRatePct=$reconnectSuccessRate"
+            "reconnectSuccessRatePct=$reconnectSuccessRate reconnectFailureRatePct=$reconnectFailureRate"
     }
 }

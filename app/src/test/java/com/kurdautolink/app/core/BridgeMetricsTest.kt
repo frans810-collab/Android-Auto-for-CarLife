@@ -13,5 +13,9 @@ class BridgeMetricsTest {
         assertTrue(summary.contains("reconnectSuccessRatePct="))
         assertTrue(summary.contains("totalConnectionMs="))
         assertTrue(summary.contains("longestConnectionMs="))
+        assertTrue(summary.contains("aaRenderRatePct="))
+        assertTrue(summary.contains("carDropRatePct="))
+        assertTrue(summary.contains("audioWriteCount="))
+        assertTrue(summary.contains("reconnectFailureRatePct="))
     }
 }
