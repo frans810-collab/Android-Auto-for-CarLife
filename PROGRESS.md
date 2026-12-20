@@ -164,3 +164,11 @@ Commercialization is recorded for later work only. No billing, license servers, 
 - Fresh APK artifact is `apk/kurd-auto-link-debug.apk`, 43,484,741 bytes, SHA-256 `884B30343F4F19987FFA7A7DF3A800E53D90C3368942DF8DA5D0A9DAE5C4706D`.
 - APK metadata was inspected with Android build tools. It is a debug build for package `com.kurdautolink.app`, version `1.0.0`, minimum Android 10, target Android 16.
 - This improves diagnostic interpretation only. No physical phone, CarLife session, or Hangsheng T3_3000C session was available, so vehicle connectivity and everyday-use readiness remain unverified.
+## 2026-12-20 reconnect timing diagnostics checkpoint
+
+- Added elapsed timing for every Android Auto reconnect attempt, including last, average, and maximum attempt duration in the bridge report.
+- Updated the physical vehicle plan to capture reconnect timing alongside success, failure, timeout, and consecutive-failure counters. This helps separate immediate rejection from slow recovery and timeout behavior during parked testing.
+- Focused reconnect and metrics tests passed, followed by the complete JVM suite with **1,066 test cases and zero failures**.
+- Fresh APK artifact is `apk/kurd-auto-link-debug.apk`, 43,484,741 bytes, SHA-256 `307ACCCB07A9EA94E4B3D53053079BA6A47034A25E215EEB926F0215881B1721`.
+- APK metadata was inspected with Android build tools. It is a debug build for package `com.kurdautolink.app`, version `1.0.0`, minimum Android 10, target Android 16.
+- This improves reconnect evidence only. No physical phone, CarLife session, or Hangsheng T3_3000C session was available, so vehicle connectivity and everyday-use readiness remain unverified.

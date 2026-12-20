@@ -7,6 +7,7 @@ import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -84,6 +85,14 @@ class AaReconnectTest {
         advanceTimeBy(10000)
         runCurrent()
         assertEquals(6, attempts.size)
+    }
+
+    @Test fun reconnectAttemptPublishesTimingFields() = runTest {
+        val reconnect = AaReconnect()
+        val job = backgroundScope.launch { reconnect.run { true } }
+        runCurrent()
+        assertTrue(com.kurdautolink.app.core.BridgeMetrics.summary().contains("reconnectLastAttemptMs="))
+        job.cancel()
     }
 }
 

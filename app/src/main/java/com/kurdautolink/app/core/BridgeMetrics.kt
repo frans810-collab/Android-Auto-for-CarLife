@@ -38,6 +38,9 @@ object BridgeMetrics {
     private val reconnectTimeouts = AtomicLong(0L)
     private val reconnectConsecutiveFailures = AtomicLong(0L)
     private val reconnectMaxConsecutiveFailures = AtomicLong(0L)
+    private val reconnectLastAttemptMs = AtomicLong(0L)
+    private val reconnectTotalAttemptMs = AtomicLong(0L)
+    private val reconnectMaxAttemptMs = AtomicLong(0L)
     private val connectionCount = AtomicLong(0L)
     private val totalConnectionMs = AtomicLong(0L)
     private val shortestConnectionMs = AtomicLong(Long.MAX_VALUE)
@@ -109,8 +112,12 @@ object BridgeMetrics {
         touchDispatchTotalUs.addAndGet(value)
         touchDispatchMaxUs.updateAndGet { maxOf(it, value) }
     }
-    fun reconnectAttempt(success: Boolean, timedOut: Boolean = false) {
+    fun reconnectAttempt(success: Boolean, timedOut: Boolean = false, durationMs: Long = 0L) {
         reconnectAttempts.incrementAndGet()
+        val duration = durationMs.coerceAtLeast(0L)
+        reconnectLastAttemptMs.set(duration)
+        reconnectTotalAttemptMs.addAndGet(duration)
+        reconnectMaxAttemptMs.updateAndGet { maxOf(it, duration) }
         if (success) {
             reconnectSuccesses.incrementAndGet()
             reconnectConsecutiveFailures.set(0L)
@@ -130,6 +137,7 @@ object BridgeMetrics {
         val reconnectCount = reconnectAttempts.get()
         val reconnectSuccessRate = if (reconnectCount == 0L) 0 else reconnectSuccesses.get() * 100L / reconnectCount
         val reconnectFailureRate = if (reconnectCount == 0L) 0 else reconnectFailures.get() * 100L / reconnectCount
+        val reconnectAverageAttemptMs = if (reconnectCount == 0L) 0 else reconnectTotalAttemptMs.get() / reconnectCount
         val aa = aaSize.get()?.let { "${it.first}x${it.second}" } ?: "unknown"
         val car = carSize.get()?.let { "${it.first}x${it.second}" } ?: "unknown"
         val connections = connectionCount.get()
@@ -149,6 +157,7 @@ object BridgeMetrics {
             "audioWriteMaxMs=${audioWriteMaxMs.get()} aaFpsMilli=${aaFpsMilli.get()} aaLateFrames=${aaLateFrames.get()} " +
             "reconnectAttempts=$reconnectCount reconnectSuccesses=${reconnectSuccesses.get()} reconnectFailures=${reconnectFailures.get()} " +
             "reconnectTimeouts=${reconnectTimeouts.get()} reconnectMaxConsecutiveFailures=${reconnectMaxConsecutiveFailures.get()} " +
-            "reconnectSuccessRatePct=$reconnectSuccessRate reconnectFailureRatePct=$reconnectFailureRate"
+            "reconnectLastAttemptMs=${reconnectLastAttemptMs.get()} reconnectAverageAttemptMs=$reconnectAverageAttemptMs " +
+            "reconnectMaxAttemptMs=${reconnectMaxAttemptMs.get()} reconnectSuccessRatePct=$reconnectSuccessRate reconnectFailureRatePct=$reconnectFailureRate"
     }
 }
