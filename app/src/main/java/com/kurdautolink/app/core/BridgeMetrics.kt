@@ -41,6 +41,8 @@ object BridgeMetrics {
     private val reconnectLastAttemptMs = AtomicLong(0L)
     private val reconnectTotalAttemptMs = AtomicLong(0L)
     private val reconnectMaxAttemptMs = AtomicLong(0L)
+    private val reconnectExceptions = AtomicLong(0L)
+    private val reconnectRefusals = AtomicLong(0L)
     private val connectionCount = AtomicLong(0L)
     private val totalConnectionMs = AtomicLong(0L)
     private val shortestConnectionMs = AtomicLong(Long.MAX_VALUE)
@@ -49,6 +51,7 @@ object BridgeMetrics {
     private val aaSize = AtomicReference<Pair<Int, Int>?>(null)
     private val carSize = AtomicReference<Pair<Int, Int>?>(null)
     private val mode = AtomicReference("idle")
+    private val reconnectLastOutcome = AtomicReference("none")
 
     fun connectionStarted() {
         startedAt.set(SystemClock.elapsedRealtime())
@@ -112,18 +115,26 @@ object BridgeMetrics {
         touchDispatchTotalUs.addAndGet(value)
         touchDispatchMaxUs.updateAndGet { maxOf(it, value) }
     }
-    fun reconnectAttempt(success: Boolean, timedOut: Boolean = false, durationMs: Long = 0L) {
+    fun reconnectAttempt(success: Boolean, timedOut: Boolean = false, durationMs: Long = 0L, exception: Boolean = false) {
         reconnectAttempts.incrementAndGet()
         val duration = durationMs.coerceAtLeast(0L)
         reconnectLastAttemptMs.set(duration)
         reconnectTotalAttemptMs.addAndGet(duration)
         reconnectMaxAttemptMs.updateAndGet { maxOf(it, duration) }
+        val outcome = when {
+            success -> "success"
+            timedOut -> "timeout"
+            exception -> "exception"
+            else -> "refused"
+        }
+        reconnectLastOutcome.set(outcome)
         if (success) {
             reconnectSuccesses.incrementAndGet()
             reconnectConsecutiveFailures.set(0L)
         } else {
             reconnectFailures.incrementAndGet()
             if (timedOut) reconnectTimeouts.incrementAndGet()
+            if (exception) reconnectExceptions.incrementAndGet() else if (!timedOut) reconnectRefusals.incrementAndGet()
             val consecutive = reconnectConsecutiveFailures.incrementAndGet()
             reconnectMaxConsecutiveFailures.updateAndGet { maxOf(it, consecutive) }
         }
@@ -158,6 +169,8 @@ object BridgeMetrics {
             "reconnectAttempts=$reconnectCount reconnectSuccesses=${reconnectSuccesses.get()} reconnectFailures=${reconnectFailures.get()} " +
             "reconnectTimeouts=${reconnectTimeouts.get()} reconnectMaxConsecutiveFailures=${reconnectMaxConsecutiveFailures.get()} " +
             "reconnectLastAttemptMs=${reconnectLastAttemptMs.get()} reconnectAverageAttemptMs=$reconnectAverageAttemptMs " +
-            "reconnectMaxAttemptMs=${reconnectMaxAttemptMs.get()} reconnectSuccessRatePct=$reconnectSuccessRate reconnectFailureRatePct=$reconnectFailureRate"
+            "reconnectMaxAttemptMs=${reconnectMaxAttemptMs.get()} reconnectLastOutcome=${reconnectLastOutcome.get()} " +
+            "reconnectExceptions=${reconnectExceptions.get()} reconnectRefusals=${reconnectRefusals.get()} " +
+            "reconnectSuccessRatePct=$reconnectSuccessRate reconnectFailureRatePct=$reconnectFailureRate"
     }
 }

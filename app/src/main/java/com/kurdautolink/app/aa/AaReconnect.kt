@@ -30,6 +30,7 @@ internal class AaReconnect {
             // Treat that single failure like a failed connection and keep the recovery loop
             // alive. Cancellation still propagates so shutdown remains immediate.
             var timedOut = false
+            var exception = false
             val attemptStarted = SystemClock.elapsedRealtime()
             val connected = try {
                 val result: Boolean? = withTimeoutOrNull(ATTEMPT_TIMEOUT_MS) { attempt() }
@@ -40,9 +41,10 @@ internal class AaReconnect {
             } catch (cancelled: CancellationException) {
                 throw cancelled
             } catch (_: Throwable) {
+                exception = true
                 false
             }
-            BridgeMetrics.reconnectAttempt(connected, timedOut, SystemClock.elapsedRealtime() - attemptStarted)
+            BridgeMetrics.reconnectAttempt(connected, timedOut, SystemClock.elapsedRealtime() - attemptStarted, exception)
             val wait = if (connected) {
                 failures = 0
                 3000L

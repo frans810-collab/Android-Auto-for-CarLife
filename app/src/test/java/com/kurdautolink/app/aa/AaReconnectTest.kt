@@ -94,6 +94,16 @@ class AaReconnectTest {
         assertTrue(com.kurdautolink.app.core.BridgeMetrics.summary().contains("reconnectLastAttemptMs="))
         job.cancel()
     }
+
+    @Test fun transportExceptionIsRecordedAsExceptionOutcome() = runTest {
+        val reconnect = AaReconnect()
+        val job = backgroundScope.launch { reconnect.run { error("temporary transport failure") } }
+        runCurrent()
+        val summary = com.kurdautolink.app.core.BridgeMetrics.summary()
+        assertTrue(summary.contains("reconnectLastOutcome=exception"))
+        assertTrue(summary.contains("reconnectExceptions="))
+        job.cancel()
+    }
 }
 
 
