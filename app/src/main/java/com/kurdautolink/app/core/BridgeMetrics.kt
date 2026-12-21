@@ -47,6 +47,7 @@ object BridgeMetrics {
     private val reconnectLastRecoveryMs = AtomicLong(0L)
     private val reconnectTotalRecoveryMs = AtomicLong(0L)
     private val reconnectMaxRecoveryMs = AtomicLong(0L)
+    private val reconnectEpisodeCount = AtomicLong(0L)
     private val connectionCount = AtomicLong(0L)
     private val totalConnectionMs = AtomicLong(0L)
     private val shortestConnectionMs = AtomicLong(Long.MAX_VALUE)
@@ -144,7 +145,9 @@ object BridgeMetrics {
             }
         } else {
             reconnectFailures.incrementAndGet()
-            reconnectEpisodeStartedAt.compareAndSet(0L, SystemClock.elapsedRealtime())
+            if (reconnectEpisodeStartedAt.compareAndSet(0L, SystemClock.elapsedRealtime())) {
+                reconnectEpisodeCount.incrementAndGet()
+            }
             if (timedOut) reconnectTimeouts.incrementAndGet()
             if (exception) reconnectExceptions.incrementAndGet() else if (!timedOut) reconnectRefusals.incrementAndGet()
             val consecutive = reconnectConsecutiveFailures.incrementAndGet()
@@ -163,6 +166,8 @@ object BridgeMetrics {
         val reconnectAverageAttemptMs = if (reconnectCount == 0L) 0 else reconnectTotalAttemptMs.get() / reconnectCount
         val recoveryCount = reconnectSuccesses.get().coerceAtLeast(1L)
         val reconnectAverageRecoveryMs = if (reconnectTotalRecoveryMs.get() == 0L) 0 else reconnectTotalRecoveryMs.get() / recoveryCount
+        val activeRecoveryStarted = reconnectEpisodeStartedAt.get()
+        val reconnectActiveRecoveryMs = if (activeRecoveryStarted == 0L) 0L else (SystemClock.elapsedRealtime() - activeRecoveryStarted).coerceAtLeast(0L)
         val aa = aaSize.get()?.let { "${it.first}x${it.second}" } ?: "unknown"
         val car = carSize.get()?.let { "${it.first}x${it.second}" } ?: "unknown"
         val connections = connectionCount.get()
@@ -187,6 +192,7 @@ object BridgeMetrics {
             "reconnectExceptions=${reconnectExceptions.get()} reconnectRefusals=${reconnectRefusals.get()} " +
             "reconnectLastRecoveryMs=${reconnectLastRecoveryMs.get()} reconnectAverageRecoveryMs=$reconnectAverageRecoveryMs " +
             "reconnectMaxRecoveryMs=${reconnectMaxRecoveryMs.get()} " +
+            "reconnectEpisodeCount=${reconnectEpisodeCount.get()} reconnectRecoveryActive=${activeRecoveryStarted != 0L} reconnectActiveRecoveryMs=$reconnectActiveRecoveryMs " +
             "reconnectSuccessRatePct=$reconnectSuccessRate reconnectFailureRatePct=$reconnectFailureRate"
     }
 }
