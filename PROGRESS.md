@@ -18,15 +18,15 @@ The product goal is a background connection bridge that carries genuine Android 
 
 These percentages measure verified work toward the new product goal. Source volume and placeholder code do not count as completed work.
 
-- Overall project completion: 36%
+- Overall project completion: 34%
 - Genuine Android Auto integration: 15%
 - Vehicle connectivity: 13%
 - Resolution and display quality: 12%
 - Performance and responsiveness: 17%
 - Audio and controls: 12%
-- Connection reliability: 16%
+- Connection reliability: 15%
 - User interface and settings: 40%
-- Testing and production readiness: 27%
+- Testing and production readiness: 25%
 
 ## 2026-12-18 implementation update
 
@@ -222,3 +222,42 @@ Commercialization is recorded for later work only. No billing, license servers, 
 - Fresh APK artifact is `apk/kurd-auto-link-debug.apk`, 43,484,741 bytes, SHA-256 `42BE213028C8756EBDC469722167062DF7825A0E52A35728F7A1A23D2CEC86DA`.
 - APK metadata was inspected with Android build tools. It is a debug build for package `com.kurdautolink.app`, version `1.0.0`, minimum Android 10, target Android 16.
 - This improves reconnect evidence only. No physical phone, CarLife session, or Hangsheng T3_3000C session was available, so vehicle connectivity and everyday-use readiness remain unverified.
+## 2026-12-21 development-efficiency audit and physical-test handoff
+
+- Reviewed the 11 development checkpoints from `a8be59e` through `9cb5cee`, their source diffs, test additions, APK artifacts, and progress records.
+- The first meaningful functional changes were bounded reconnect attempts and stale-wakeup protection. The remaining changes primarily improved diagnostic evidence and repeatability.
+- The latest diagnostic fields are useful for a physical report, but they do not establish Android Auto compatibility, CarLife acceptance, display resolution, sustained 60 FPS, audio synchronization, touch latency, thermal stability, or reconnect reliability on the Hangsheng T3_3000C.
+- The previous 36% overall figure was too optimistic because repeated diagnostic-only work was counted as broad product progress. It has been corrected to 34%. Reliability is 15% and testing/production readiness is 25%.
+- No additional code optimization is authorized by this audit until a physical session produces evidence. The single most important milestone is a parked phone-to-CarLife-to-Hangsheng connection that displays genuine Android Auto and exports a diagnostic report.
+
+### Persistent development checkpoint
+
+- Current overall completion: 34%
+- Last successfully completed task: recorded retry-wait timing, wake interruptions, and healthy-check stability in bridge diagnostics
+- Current unfinished task: perform the first physical test on the target phone and Hangsheng T3_3000C
+- Latest verified working build: `apk/kurd-auto-link-debug.apk`, 43,484,741 bytes, SHA-256 `42BE213028C8756EBDC469722167062DF7825A0E52A35728F7A1A23D2CEC86DA`
+- Test result: complete JVM suite passed 1,069 tests with zero failures
+- Remaining technical obstacles: no physical phone/head-unit evidence, unknown CarLife acceptance of the direct relay path, and unknown head-unit limits for resolution, frame rate, audio, touch, and thermal behavior
+- Next actionable task: install the APK while parked, complete the three reconnect checks and 30-minute sustained session, then return the exported diagnostic ZIPs
+- Latest local Git commit: `9cb5cee`
+
+### Audit of the last 11 development checkpoints
+
+| Checkpoint | Tangible improvement | Evidence status |
+| --- | --- | --- |
+| `a8be59e` | Reconnect attempts are limited to eight seconds, with timeout and failure-run counters | Code and tests verified. Vehicle behavior unknown |
+| `6c60fde` | Connection duration metrics and a longer-session evidence requirement | Code and tests verified. No vehicle session |
+| `4b58c1f` | Centralized repeatable physical-test plan with baseline, reconnect, sustained, and drive steps | Code and tests verified. No vehicle session |
+| `8ba2661` | Derived render, drop, audio-write, and reconnect failure rates | Diagnostic evidence only |
+| `216efb2` | Last, average, and maximum reconnect attempt timing | Diagnostic evidence only |
+| `43c703f` | Timeout, exception, and refusal outcome classification | Diagnostic evidence only |
+| `ab37854` | Recovery duration from first failure to later success | Diagnostic evidence only |
+| `2305d77` | Active unresolved recovery duration | Diagnostic evidence only |
+| `7c169fc` | Current consecutive-failure streak | Diagnostic evidence only |
+| `606ea07` | Stale wakeup clearing and healthy-check streak | Code behavior and tests verified. Vehicle behavior unknown |
+| `9cb5cee` | Retry-wait duration and wake-interruption counts | Diagnostic evidence only |
+
+- Efficiency verdict: these 11 iterations were only partly efficient. Two changes improved reconnect behavior, one created the repeatable test plan, and most of the remaining work refined the same diagnostic subsystem without new vehicle evidence.
+- Genuine Android Auto integration is implemented in source and produces an installable APK, but it is not proven functional through the Baidu CarLife path on the target head unit.
+- The APK is ready for physical vehicle testing. It is not ready for everyday use or commercialization validation.
+- Further meaningful progress is blocked by physical testing, so development is paused at this handoff until the diagnostic reports are available.
