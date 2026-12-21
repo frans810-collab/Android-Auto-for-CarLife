@@ -61,6 +61,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.OutlinedCard
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -121,7 +122,8 @@ fun BridgeHomeScreen(
     pad: PaddingValues,
     onOpenConnectionSettings: () -> Unit,
     onOpenAaSetup: () -> Unit,
-    onToggleConnection: (Boolean) -> Unit
+    onToggleConnection: (Boolean) -> Unit,
+    onOpenDiagnostics: () -> Unit = {}
 ) {
     val car by CarLifeService.state.collectAsState()
     val controls by CarControls.state.collectAsState()
@@ -145,10 +147,15 @@ fun BridgeHomeScreen(
         verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
         item {
-            Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer), modifier = Modifier.fillMaxWidth()) {
-                Column(Modifier.padding(22.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Card(
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer),
+                elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Column(Modifier.padding(22.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     Text(stringResource(R.string.app_name), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
                     Text(stringResource(R.string.home_aa_only_description), style = MaterialTheme.typography.bodyMedium)
+                    Text(stringResource(R.string.settings_aa_title), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
                 }
             }
         }
@@ -166,7 +173,18 @@ fun BridgeHomeScreen(
             }
         }
         item {
-            Text(stringResource(R.string.settings_diagnostics_about), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(horizontal = 4.dp))
+            OutlinedCard(modifier = Modifier.fillMaxWidth()) {
+                Row(
+                    Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                        Text(stringResource(R.string.settings_diagnostics_about), style = MaterialTheme.typography.titleSmall)
+                        Text(stringResource(R.string.settings_diagnostics_about), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                    TextButton(onClick = onOpenDiagnostics) { Text(stringResource(R.string.action_open)) }
+                }
+            }
         }
     }
 }
@@ -686,7 +704,11 @@ private fun StatusCard(status: Status, checked: Boolean, onToggle: (Boolean) -> 
         when (status.level) { 3 -> scheme.primary; 2 -> scheme.secondary; 1 -> scheme.tertiary; else -> scheme.outline },
         label = "dot"
     )
-    Card(shape = RoundedCornerShape(28.dp), colors = CardDefaults.cardColors(containerColor = container, contentColor = content)) {
+    Card(
+        shape = RoundedCornerShape(28.dp),
+        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
+        colors = CardDefaults.cardColors(containerColor = container, contentColor = content)
+    ) {
         Column(Modifier.fillMaxWidth().padding(20.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 Surface(shape = RoundedCornerShape(16.dp), color = content.copy(alpha = 0.08f), contentColor = content) {

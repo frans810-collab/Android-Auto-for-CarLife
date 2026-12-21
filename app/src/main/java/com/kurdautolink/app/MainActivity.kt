@@ -553,7 +553,8 @@ private fun FTRootContent(onOpenAccessibility: () -> Unit, onOpenOverlay: () -> 
                     onToggleConnection = { enabled ->
                         if (!enabled) CarConnection.switchOffFromHome(context)
                         else CarConnection.switchOn(context)
-                    }
+                    },
+                    onOpenDiagnostics = { screen = Screen.LOG }
                 ) else HomeScreen(
                     pad = pad,
                     onOpenAccessibility = onOpenAccessibility,
