@@ -54,11 +54,13 @@ internal class AaReconnect {
             } else {
                 RETRY_MS[failures].also { failures = minOf(failures + 1, RETRY_MS.lastIndex) }
             }
-            withTimeoutOrNull(wait) {
+            val interruptedByWake = withTimeoutOrNull(wait) {
                 wakeups.receive()
                 // Drain any wakeup posted concurrently with receive() before looping.
                 while (wakeups.tryReceive().isSuccess) { }
-            }
+                true
+            } ?: false
+            BridgeMetrics.reconnectWait(wait, interruptedByWake)
         }
     }
 

@@ -32,5 +32,9 @@ class BridgeMetricsTest {
         assertTrue(summary.contains("reconnectConsecutiveFailures="))
         assertTrue(summary.contains("reconnectHealthyChecks="))
         assertTrue(summary.contains("reconnectMaxHealthyChecks="))
+        assertTrue(summary.contains("reconnectLastWaitMs="))
+        assertTrue(summary.contains("reconnectAverageWaitMs="))
+        assertTrue(summary.contains("reconnectMaxWaitMs="))
+        assertTrue(summary.contains("reconnectWakeInterrupts="))
     }
 }

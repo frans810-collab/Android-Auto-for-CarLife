@@ -50,6 +50,10 @@ object BridgeMetrics {
     private val reconnectEpisodeCount = AtomicLong(0L)
     private val reconnectHealthyChecks = AtomicLong(0L)
     private val reconnectMaxHealthyChecks = AtomicLong(0L)
+    private val reconnectLastWaitMs = AtomicLong(0L)
+    private val reconnectTotalWaitMs = AtomicLong(0L)
+    private val reconnectMaxWaitMs = AtomicLong(0L)
+    private val reconnectWakeInterrupts = AtomicLong(0L)
     private val connectionCount = AtomicLong(0L)
     private val totalConnectionMs = AtomicLong(0L)
     private val shortestConnectionMs = AtomicLong(Long.MAX_VALUE)
@@ -160,6 +164,14 @@ object BridgeMetrics {
         }
     }
 
+    fun reconnectWait(waitMs: Long, interruptedByWake: Boolean) {
+        val wait = waitMs.coerceAtLeast(0L)
+        reconnectLastWaitMs.set(wait)
+        reconnectTotalWaitMs.addAndGet(wait)
+        reconnectMaxWaitMs.updateAndGet { maxOf(it, wait) }
+        if (interruptedByWake) reconnectWakeInterrupts.incrementAndGet()
+    }
+
     fun summary(): String {
         val touchCount = touchEvents.get()
         val avgTouchUs = if (touchCount == 0L) 0L else touchLatencyTotalUs.get() / touchCount
@@ -169,6 +181,7 @@ object BridgeMetrics {
         val reconnectSuccessRate = if (reconnectCount == 0L) 0 else reconnectSuccesses.get() * 100L / reconnectCount
         val reconnectFailureRate = if (reconnectCount == 0L) 0 else reconnectFailures.get() * 100L / reconnectCount
         val reconnectAverageAttemptMs = if (reconnectCount == 0L) 0 else reconnectTotalAttemptMs.get() / reconnectCount
+        val reconnectAverageWaitMs = if (reconnectCount == 0L) 0 else reconnectTotalWaitMs.get() / reconnectCount
         val recoveryCount = reconnectSuccesses.get().coerceAtLeast(1L)
         val reconnectAverageRecoveryMs = if (reconnectTotalRecoveryMs.get() == 0L) 0 else reconnectTotalRecoveryMs.get() / recoveryCount
         val activeRecoveryStarted = reconnectEpisodeStartedAt.get()
@@ -200,6 +213,8 @@ object BridgeMetrics {
             "reconnectMaxRecoveryMs=${reconnectMaxRecoveryMs.get()} " +
             "reconnectEpisodeCount=${reconnectEpisodeCount.get()} reconnectRecoveryActive=${activeRecoveryStarted != 0L} reconnectActiveRecoveryMs=$reconnectActiveRecoveryMs " +
             "reconnectHealthyChecks=${reconnectHealthyChecks.get()} reconnectMaxHealthyChecks=${reconnectMaxHealthyChecks.get()} " +
+            "reconnectLastWaitMs=${reconnectLastWaitMs.get()} reconnectAverageWaitMs=$reconnectAverageWaitMs " +
+            "reconnectMaxWaitMs=${reconnectMaxWaitMs.get()} reconnectWakeInterrupts=${reconnectWakeInterrupts.get()} " +
             "reconnectSuccessRatePct=$reconnectSuccessRate reconnectFailureRatePct=$reconnectFailureRate"
     }
 }
