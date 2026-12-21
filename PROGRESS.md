@@ -18,15 +18,15 @@ The product goal is a background connection bridge that carries genuine Android 
 
 These percentages measure verified work toward the new product goal. Source volume and placeholder code do not count as completed work.
 
-- Overall project completion: 40%
+- Overall project completion: 41%
 - Genuine Android Auto integration: 23%
 - Vehicle connectivity: 25%
 - Resolution and display quality: 12%
 - Performance and responsiveness: 19%
 - Audio and controls: 20%
 - Connection reliability: 15%
-- User interface and settings: 46%
-- Testing and production readiness: 31%
+- User interface and settings: 50%
+- Testing and production readiness: 32%
 
 ## 2026-12-18 implementation update
 
@@ -298,4 +298,24 @@ Commercialization is recorded for later work only. No billing, license servers, 
 - Test result: complete JVM suite passed 1,069 tests with zero failures
 - Remaining technical obstacles: measured cause of Maps lag, long-session and reconnect evidence, and independent phone UI inspection
 - Next actionable task: install this APK over the prior working build, confirm the bridge dashboard feels clear, then perform one short Maps and reconnect observation when convenient
+- Latest local Git commit: pending this UI documentation update
+## 2026-12-21 settings and diagnostics UI polish
+
+- Improved the phone-side diagnostics screen with a clearer summary card, grouped troubleshooting action, filter area, and explicit empty-log state.
+- Added a calmer introductory card to the settings index while preserving search, category grouping, and advanced options.
+- The Android Auto and CarLife connection engine was unchanged.
+- UI compilation passed. The complete JVM suite passed **1,069 test cases with zero failures**.
+- Fresh APK artifact is `apk/kurd-auto-link-debug.apk`, 44,786,949 bytes, SHA-256 `669B9B7AE6FC1649A2769CFFBE4DDADFB76B1B15E4314D4B3D946A9C0C38A9ED`.
+- APK metadata was inspected with Android build tools. It remains package `com.kurdautolink.app`, version `1.0.0`, minimum Android 10, target Android 16.
+- This batch is source- and test-verified, but the visual result has not been independently inspected on the user's phone. The owner-reported vehicle connection and instant YouTube audio remain the latest physical evidence. Maps lag, reconnect reliability, and sustained-session behavior remain open.
+
+### Updated persistent development checkpoint
+
+- Current overall completion: 41%
+- Last successfully completed task: polished phone-side settings and diagnostics screens without changing the vehicle connection engine
+- Current unfinished task: inspect the polished phone UI and measure Google Maps lag during a convenient physical session
+- Latest verified working build: `apk/kurd-auto-link-debug.apk`, 44,786,949 bytes, SHA-256 `669B9B7AE6FC1649A2769CFFBE4DDADFB76B1B15E4314D4B3D946A9C0C38A9ED`
+- Test result: complete JVM suite passed 1,069 tests with zero failures
+- Remaining technical obstacles: measured cause of Maps lag, reconnect and long-session evidence, and independent phone UI inspection
+- Next actionable task: install this APK over the prior working build, inspect settings and diagnostics, then capture one short Maps or reconnect observation when convenient
 - Latest local Git commit: pending this UI documentation update

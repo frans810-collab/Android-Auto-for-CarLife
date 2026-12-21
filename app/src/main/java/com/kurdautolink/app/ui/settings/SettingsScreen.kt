@@ -188,6 +188,17 @@ fun SettingsScreen(pad: PaddingValues, page: SettingsPage?, vehicleScope: Boolea
         when {
             page == null -> {
                 item {
+                    Card(
+                        modifier = Modifier.fillMaxWidth(),
+                        colors = CardDefaults.cardColors(containerColor = com.kurdautolink.app.ui.theme.sectionCardColor())
+                    ) {
+                        Column(Modifier.padding(horizontal = 18.dp, vertical = 14.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                            Text(stringResource(R.string.settings_general), style = MaterialTheme.typography.titleMedium)
+                            Text(stringResource(R.string.ui_search), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
+                    }
+                }
+                item {
                     OutlinedTextField(query, { query = it }, singleLine = true,
                         modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(28.dp),
                         placeholder = { Text(stringResource(R.string.ui_search)) },
