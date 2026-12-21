@@ -268,7 +268,7 @@ class AaVideoDecoderTest {
                     // independently, without waiting for releaseOutputBuffer.
                     assertTrue("AA input dispatch blocked behind output render",
                         inputFinished.await(1, TimeUnit.SECONDS))
-                    verify(codec).dequeueInputBuffer(20_000L)
+                verify(codec).dequeueInputBuffer(AaVideoDecoder.INPUT_BUFFER_TIMEOUT_US)
                 } finally {
                     finishRender.countDown()
                     input.join(5000)

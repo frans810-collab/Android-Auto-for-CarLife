@@ -299,6 +299,7 @@ Commercialization is recorded for later work only. No billing, license servers, 
 - Remaining technical obstacles: measured cause of Maps lag, long-session and reconnect evidence, and independent phone UI inspection
 - Next actionable task: install this APK over the prior working build, confirm the bridge dashboard feels clear, then perform one short Maps and reconnect observation when convenient
 - Latest local Git commit: pending this UI documentation update
+
 ## 2026-12-21 settings and diagnostics UI polish
 
 - Improved the phone-side diagnostics screen with a clearer summary card, grouped troubleshooting action, filter area, and explicit empty-log state.
@@ -319,3 +320,23 @@ Commercialization is recorded for later work only. No billing, license servers, 
 - Remaining technical obstacles: measured cause of Maps lag, reconnect and long-session evidence, and independent phone UI inspection
 - Next actionable task: install this APK over the prior working build, inspect settings and diagnostics, then capture one short Maps or reconnect observation when convenient
 - Latest local Git commit: pending this UI documentation update
+
+## 2026-12-21 low-latency decoder input pacing
+
+- Reduced the Android Auto H.264 decoder's input-buffer wait from 20 ms to 1 ms. A busy codec now yields quickly so a newer navigation frame can be handled without waiting behind an older frame.
+- Counted decoded video frames that are skipped because no codec input slot is immediately available. This keeps the bridge responsive and makes the tradeoff visible in existing diagnostics.
+- The focused `AaVideoDecoderTest` and `BridgeMetricsTest` targets passed. The complete JVM suite was not rerun because this change is isolated to the decoder timing path and the requested validation was targeted.
+- A fresh APK was built successfully at `apk/kurd-auto-link-debug.apk`, 44,786,949 bytes, SHA-256 `ED51AA7ED98DF39F5832C5E525BD8DF2957ACB22B3E18AE68254E5481F263309`.
+- APK metadata was inspected with Android build tools. It remains package `com.kurdautolink.app`, version `1.0.0`, minimum Android 10, target Android 16.
+- This is source and test evidence for lower decoder blocking. It does not prove that Google Maps lag is resolved on the Hangsheng T3_3000C, because no second physical vehicle session was performed.
+
+### Updated persistent development checkpoint
+
+- Current overall completion: 42%
+- Last successfully completed task: bounded Android Auto decoder input acquisition to 1 ms and verified the frame-pacing behavior with focused tests
+- Current unfinished task: confirm the Maps smoothness change during a short physical vehicle session and collect diagnostics if lag remains
+- Latest verified working build: `apk/kurd-auto-link-debug.apk`, 44,786,949 bytes, SHA-256 `ED51AA7ED98DF39F5832C5E525BD8DF2957ACB22B3E18AE68254E5481F263309`
+- Test result: focused decoder and metrics unit tests passed. The previous complete JVM suite remains 1,069 tests with zero failures
+- Remaining technical obstacles: physical confirmation of Maps frame pacing, reconnect and long-session evidence, maximum negotiated resolution, touch latency, and thermal behavior
+- Next actionable task: install this APK over the physically tested build and compare Google Maps smoothness during a short parked session
+- Latest local Git commit: pending this decoder pacing checkpoint

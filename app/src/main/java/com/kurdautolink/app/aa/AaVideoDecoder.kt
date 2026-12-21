@@ -204,8 +204,14 @@ class AaVideoDecoder(private val width: Int, private val height: Int) {
         var slot = -1
         var given = false
         try {
-            slot = c.dequeueInputBuffer(20_000)
-            if (slot < 0) return null
+            // Keep the transport responsive when the codec is briefly full. Waiting behind an
+            // older frame can add a full 20 ms to the input path and make navigation feel laggy.
+            // A short bounded wait lets the next Android Auto frame win the slot instead.
+            slot = c.dequeueInputBuffer(INPUT_BUFFER_TIMEOUT_US)
+            if (slot < 0) {
+                if (!isConfig) com.kurdautolink.app.core.BridgeMetrics.aaDropped()
+                return null
+            }
             val buf = c.getInputBuffer(slot)
             // A recycled codec ByteBuffer may retain a nonzero position/limit.
             // Capacity, not pre-clear remaining(), determines whether the
@@ -322,6 +328,9 @@ class AaVideoDecoder(private val width: Int, private val height: Int) {
     }
 
     companion object {
+        /** Maximum time spent waiting for a decoder input slot so frame delivery stays responsive. */
+        internal const val INPUT_BUFFER_TIMEOUT_US = 1_000L
+
         /** True on MediaTek SoCs where `MediaCodec.setOutputSurface` is unreliable across surface changes. */
         val mediaTek: Boolean by lazy {
             val hardware = Build.HARDWARE.orEmpty().lowercase()
