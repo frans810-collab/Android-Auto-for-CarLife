@@ -197,3 +197,11 @@ Commercialization is recorded for later work only. No billing, license servers, 
 - Fresh APK artifact is `apk/kurd-auto-link-debug.apk`, 43,484,741 bytes, SHA-256 `AFD643A8054FEDF040A3A0DB0ADFB176BF6D110DBE15EAE679A24F5CB56EF7EF`.
 - APK metadata was inspected with Android build tools. It is a debug build for package `com.kurdautolink.app`, version `1.0.0`, minimum Android 10, target Android 16.
 - This improves recovery evidence only. No physical phone, CarLife session, or Hangsheng T3_3000C session was available, so vehicle connectivity and everyday-use readiness remain unverified.
+## 2026-12-20 consecutive reconnect failure diagnostics checkpoint
+
+- Added the current consecutive reconnect-failure streak to bridge diagnostics, alongside the historical maximum.
+- Updated the physical vehicle plan to capture the current streak. This shows whether a report was taken during an ongoing recovery problem or after the link had stabilized.
+- Focused diagnostics tests passed, followed by the complete JVM suite with **1,068 test cases and zero failures**.
+- Fresh APK artifact is `apk/kurd-auto-link-debug.apk`, 43,484,741 bytes, SHA-256 `C0BD682EBFE95076EC04E38C26DC50579693C12D6AD603A13A94A15D45A7D8B6`.
+- APK metadata was inspected with Android build tools. It is a debug build for package `com.kurdautolink.app`, version `1.0.0`, minimum Android 10, target Android 16.
+- This improves reconnect evidence only. No physical phone, CarLife session, or Hangsheng T3_3000C session was available, so vehicle connectivity and everyday-use readiness remain unverified.

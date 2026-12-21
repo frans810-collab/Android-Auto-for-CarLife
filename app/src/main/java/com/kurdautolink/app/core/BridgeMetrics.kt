@@ -187,6 +187,7 @@ object BridgeMetrics {
             "audioWriteMaxMs=${audioWriteMaxMs.get()} aaFpsMilli=${aaFpsMilli.get()} aaLateFrames=${aaLateFrames.get()} " +
             "reconnectAttempts=$reconnectCount reconnectSuccesses=${reconnectSuccesses.get()} reconnectFailures=${reconnectFailures.get()} " +
             "reconnectTimeouts=${reconnectTimeouts.get()} reconnectMaxConsecutiveFailures=${reconnectMaxConsecutiveFailures.get()} " +
+            "reconnectConsecutiveFailures=${reconnectConsecutiveFailures.get()} " +
             "reconnectLastAttemptMs=${reconnectLastAttemptMs.get()} reconnectAverageAttemptMs=$reconnectAverageAttemptMs " +
             "reconnectMaxAttemptMs=${reconnectMaxAttemptMs.get()} reconnectLastOutcome=${reconnectLastOutcome.get()} " +
             "reconnectExceptions=${reconnectExceptions.get()} reconnectRefusals=${reconnectRefusals.get()} " +
