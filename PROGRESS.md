@@ -363,4 +363,4 @@ Commercialization is recorded for later work only. No billing, license servers, 
 - Test result: focused CarLife writer, video-feed, Wi-Fi link, USB link, and bridge metrics tests passed. The previous complete JVM suite remains 1,069 tests with zero failures
 - Remaining technical obstacles: persistent end-to-end Maps lag, missing measured encoder and network latency on the head unit, unresolved USB compatibility, reconnect evidence, sustained-session evidence, and head-unit limits for resolution and frame rate
 - Next actionable task: build and install the bounded-queue APK, run a short wireless Maps comparison, and export one report before considering further pipeline changes
-- Latest local Git commit: pending this second-session checkpoint
+- Latest local Git commit: `e6c5158`
