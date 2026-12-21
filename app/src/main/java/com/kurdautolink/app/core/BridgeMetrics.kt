@@ -48,6 +48,8 @@ object BridgeMetrics {
     private val reconnectTotalRecoveryMs = AtomicLong(0L)
     private val reconnectMaxRecoveryMs = AtomicLong(0L)
     private val reconnectEpisodeCount = AtomicLong(0L)
+    private val reconnectHealthyChecks = AtomicLong(0L)
+    private val reconnectMaxHealthyChecks = AtomicLong(0L)
     private val connectionCount = AtomicLong(0L)
     private val totalConnectionMs = AtomicLong(0L)
     private val shortestConnectionMs = AtomicLong(Long.MAX_VALUE)
@@ -136,6 +138,8 @@ object BridgeMetrics {
         if (success) {
             reconnectSuccesses.incrementAndGet()
             reconnectConsecutiveFailures.set(0L)
+            val healthy = reconnectHealthyChecks.incrementAndGet()
+            reconnectMaxHealthyChecks.updateAndGet { maxOf(it, healthy) }
             val episodeStarted = reconnectEpisodeStartedAt.getAndSet(0L)
             if (episodeStarted > 0L) {
                 val recovery = (SystemClock.elapsedRealtime() - episodeStarted).coerceAtLeast(0L)
@@ -145,6 +149,7 @@ object BridgeMetrics {
             }
         } else {
             reconnectFailures.incrementAndGet()
+            reconnectHealthyChecks.set(0L)
             if (reconnectEpisodeStartedAt.compareAndSet(0L, SystemClock.elapsedRealtime())) {
                 reconnectEpisodeCount.incrementAndGet()
             }
@@ -194,6 +199,7 @@ object BridgeMetrics {
             "reconnectLastRecoveryMs=${reconnectLastRecoveryMs.get()} reconnectAverageRecoveryMs=$reconnectAverageRecoveryMs " +
             "reconnectMaxRecoveryMs=${reconnectMaxRecoveryMs.get()} " +
             "reconnectEpisodeCount=${reconnectEpisodeCount.get()} reconnectRecoveryActive=${activeRecoveryStarted != 0L} reconnectActiveRecoveryMs=$reconnectActiveRecoveryMs " +
+            "reconnectHealthyChecks=${reconnectHealthyChecks.get()} reconnectMaxHealthyChecks=${reconnectMaxHealthyChecks.get()} " +
             "reconnectSuccessRatePct=$reconnectSuccessRate reconnectFailureRatePct=$reconnectFailureRate"
     }
 }

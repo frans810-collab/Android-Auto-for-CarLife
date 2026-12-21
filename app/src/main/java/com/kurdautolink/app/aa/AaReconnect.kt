@@ -26,6 +26,9 @@ internal class AaReconnect {
     suspend fun run(attempt: suspend () -> Boolean) {
         var failures = 0
         while (currentCoroutineContext().isActive) {
+            // A wake posted before this iteration began is stale. Drop it so a previous
+            // transport event cannot cause an immediate duplicate attempt after recovery.
+            while (wakeups.tryReceive().isSuccess) { }
             // A transport callback can fail while a socket or Wi-Fi group is being replaced.
             // Treat that single failure like a failed connection and keep the recovery loop
             // alive. Cancellation still propagates so shutdown remains immediate.

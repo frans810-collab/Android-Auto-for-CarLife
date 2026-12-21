@@ -72,6 +72,16 @@ class AaReconnectTest {
         assertEquals(2, attempts.size)
     }
 
+    @Test fun staleWakeBeforeWorkerStartDoesNotCreateDuplicateAttempt() = runTest {
+        val reconnect = AaReconnect()
+        val attempts = mutableListOf<Long>()
+        reconnect.wake()
+        val job = backgroundScope.launch { reconnect.run { attempts += testScheduler.currentTime; true } }
+        runCurrent()
+        assertEquals(listOf(0L), attempts)
+        job.cancel()
+    }
+
     @Test fun failedAttemptsBackOffAndCancellationStopsRecovery() = runTest {
         val reconnect = AaReconnect()
         val attempts = mutableListOf<Long>()
