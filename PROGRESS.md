@@ -18,15 +18,15 @@ The product goal is a background connection bridge that carries genuine Android 
 
 These percentages measure verified work toward the new product goal. Source volume and placeholder code do not count as completed work.
 
-- Overall project completion: 34%
-- Genuine Android Auto integration: 15%
-- Vehicle connectivity: 13%
+- Overall project completion: 39%
+- Genuine Android Auto integration: 23%
+- Vehicle connectivity: 25%
 - Resolution and display quality: 12%
-- Performance and responsiveness: 17%
-- Audio and controls: 12%
+- Performance and responsiveness: 19%
+- Audio and controls: 20%
 - Connection reliability: 15%
 - User interface and settings: 40%
-- Testing and production readiness: 25%
+- Testing and production readiness: 30%
 
 ## 2026-12-18 implementation update
 
@@ -258,6 +258,25 @@ Commercialization is recorded for later work only. No billing, license servers, 
 | `9cb5cee` | Retry-wait duration and wake-interruption counts | Diagnostic evidence only |
 
 - Efficiency verdict: these 11 iterations were only partly efficient. Two changes improved reconnect behavior, one created the repeatable test plan, and most of the remaining work refined the same diagnostic subsystem without new vehicle evidence.
-- Genuine Android Auto integration is implemented in source and produces an installable APK, but it is not proven functional through the Baidu CarLife path on the target head unit.
-- The APK is ready for physical vehicle testing. It is not ready for everyday use or commercialization validation.
+- Genuine Android Auto integration is implemented in source and has now been observed functioning through the Baidu CarLife path on the target head unit during one owner-reported session. Extended reliability remains unverified.
+- The APK has passed an initial physical vehicle session. It is not ready for everyday use or commercialization validation until reconnect, sustained-session, and performance measurements are collected.
 - Further meaningful progress is blocked by physical testing, so development is paused at this handoff until the diagnostic reports are available.
+## 2026-12-21 first real vehicle session reported by owner
+
+- The owner connected the application through Baidu CarLife to the Hangsheng T3_3000C and reported that genuine Android Auto appeared successfully.
+- The owner described the session as beautiful. YouTube audio transferred from the phone to the car immediately, which is the first direct evidence that the audio bridge is functioning in the vehicle path.
+- Google Maps worked but showed some lag. This is the first observed performance limitation on the target vehicle and requires measurement before further optimization.
+- Completion percentages were increased only for capabilities directly supported by this report. No claim is made for sustained 60 FPS, maximum resolution, reconnect recovery, touch latency, thermal stability, or extended-session reliability.
+- No APK rebuild or full test rerun was performed because the source did not change. The latest verified APK remains `apk/kurd-auto-link-debug.apk`, 43,484,741 bytes, SHA-256 `42BE213028C8756EBDC469722167062DF7825A0E52A35728F7A1A23D2CEC86DA`.
+- The next critical milestone is measured physical validation of the reported Maps lag and at least one reconnect and sustained-session observation. Further diagnostic-only code changes remain paused until that evidence is available.
+
+### Updated persistent development checkpoint
+
+- Current overall completion: 39%
+- Last successfully completed task: verified owner-reported CarLife connection with genuine Android Auto display and immediate YouTube audio handoff
+- Current unfinished task: measure Google Maps lag and verify reconnect and sustained-session behavior on the actual vehicle
+- Latest verified working build: `apk/kurd-auto-link-debug.apk`, 43,484,741 bytes, SHA-256 `42BE213028C8756EBDC469722167062DF7825A0E52A35728F7A1A23D2CEC86DA`
+- Test result: complete JVM suite previously passed 1,069 tests with zero failures
+- Remaining technical obstacles: measured cause and severity of Maps lag, reconnect behavior, maximum negotiated resolution, sustained frame rate, touch latency, thermal behavior, and extended-session reliability
+- Next actionable task: during a convenient parked session, capture one diagnostic ZIP or record whether a reconnect and a 30-minute navigation/audio session remain stable
+- Latest local Git commit: pending this documentation update
