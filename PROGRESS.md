@@ -339,4 +339,4 @@ Commercialization is recorded for later work only. No billing, license servers, 
 - Test result: focused decoder and metrics unit tests passed. The previous complete JVM suite remains 1,069 tests with zero failures
 - Remaining technical obstacles: physical confirmation of Maps frame pacing, reconnect and long-session evidence, maximum negotiated resolution, touch latency, and thermal behavior
 - Next actionable task: install this APK over the physically tested build and compare Google Maps smoothness during a short parked session
-- Latest local Git commit: pending this decoder pacing checkpoint
+- Latest local Git commit: `736cef3`
