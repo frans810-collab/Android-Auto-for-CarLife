@@ -207,6 +207,13 @@ class AccessoryLink(
         return c.writer.send(channel to inner, asynchronous = onCarLifeMainThread())
     }
 
+    override fun sendVideo(channel: Int, inner: ByteArray): Boolean {
+        val c = connection ?: return false
+        // Keep USB video responsive as well. The shared AOA writer still preserves ordering for
+        // command and audio traffic, while a full queue drops the newest video packet promptly.
+        return c.writer.send(channel to inner, asynchronous = true)
+    }
+
     /** Writes an AOA-framed packet to [p] and flushes immediately. */
     private fun write(p: Pipe, channel: Int, inner: ByteArray): Boolean {
         return try {

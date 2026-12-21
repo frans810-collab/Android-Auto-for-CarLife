@@ -41,6 +41,8 @@ interface CarLifeLink {
     fun start(scope: CoroutineScope, onMessage: LinkMessage, onEvent: (String) -> Unit, onConnected: () -> Unit, onClosed: (String) -> Unit)
     /** Sends a pre-framed [inner] CarLife packet on [channel]; returns `false` if unavailable or dropped. */
     fun send(channel: Int, inner: ByteArray): Boolean
+    /** Sends a video packet without blocking the Android Auto frame callback behind older frames. */
+    fun sendVideo(channel: Int, inner: ByteArray): Boolean = send(channel, inner)
     /** Stops the transport and closes all underlying sockets or streams. */
     fun stop()
 }
@@ -130,7 +132,7 @@ class WifiChannelLink(
                                     return@withContext null
                                 }
                                 replaced = sockets.put(channel, s) to writers.remove(channel)
-                                writers[channel] = CarLifeWriter("ft-wifi-send-$channel") { write(channel, s, it) }
+                                writers[channel] = CarLifeWriter("ft-wifi-send-$channel", capacity = writerCapacity(channel)) { write(channel, s, it) }
                                 if (channel == CarLifeProtocol.CH_CMD) cmdGeneration++
                                 cmdGeneration
                             }
@@ -313,6 +315,13 @@ class WifiChannelLink(
         return writer.send(inner, asynchronous = onCarLifeMainThread())
     }
 
+    override fun sendVideo(channel: Int, inner: ByteArray): Boolean {
+        val writer = synchronized(sockets) { writers[channel] } ?: return false
+        // Video must never wait behind a stale frame. The video writer has a small bounded queue,
+        // so congestion sheds frames instead of adding visible latency to navigation.
+        return writer.send(inner, asynchronous = true)
+    }
+
     /** Capture the writer under the same lock as the command identity. */
     internal fun sendForCommand(generation: Long, channel: Int, inner: ByteArray): Boolean {
         val writer = synchronized(sockets) {
@@ -356,10 +365,14 @@ class WifiChannelLink(
         private const val MUSIC_BUFFER = 16 * 1024
         private const val TOS_VOICE = 0xB8
         private const val TOS_VIDEO = 0x88
+        private const val VIDEO_QUEUE_CAPACITY = 1
         private const val REACH_EVERY_MS = 180_000L
         private const val REACH_RETRY_MS = 10_000L
         private const val REACH_TIMEOUT_MS = 5000
     }
+
+    private fun writerCapacity(channel: Int): Int =
+        if (channel == CarLifeProtocol.CH_VIDEO) VIDEO_QUEUE_CAPACITY else 32
 }
 
 /**

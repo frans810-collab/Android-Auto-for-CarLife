@@ -253,7 +253,11 @@ class CarLifeSession(
         if (frames <= 3 || frames % 300 == 0L) DiagLog.d(tag, "Sent video frame to head unit | frame=$frames bytes=${frame.size - CarLifeProtocol.HEAD_STREAM} encrypted=${crypto.active}")
         val packet = crypto.encryptOut(frame, CarLifeProtocol.HEAD_STREAM)
         CarLifeFraming.putStreamHeader(packet, CarLifeProtocol.VIDEO_DATA, videoClock())
-        link.send(CarLifeProtocol.CH_VIDEO, packet)
+        val accepted = link.sendVideo(CarLifeProtocol.CH_VIDEO, packet)
+        if (!accepted) {
+            com.kurdautolink.app.core.BridgeMetrics.carDropped()
+            DiagLog.w(tag, "Dropped encoded video packet because the CarLife video queue was full | frame=$frames bytes=${frame.size - CarLifeProtocol.HEAD_STREAM}")
+        }
     }
 
     private fun videoEmpty(heartbeat: Boolean) {

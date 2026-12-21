@@ -292,6 +292,7 @@ Commercialization is recorded for later work only. No billing, license servers, 
 ### Updated persistent development checkpoint
 
 - Current overall completion: 40%
+- Category percentages: genuine Android Auto integration 23%, vehicle connectivity 27%, resolution and display quality 12%, performance and responsiveness 18%, audio and controls 20%, connection reliability 15%, user interface and settings 50%, testing and production readiness 32%
 - Last successfully completed task: polished the bridge-first phone dashboard without changing the vehicle connection engine
 - Current unfinished task: validate the polished phone UI and measure Google Maps lag during a convenient physical session
 - Latest verified working build: `apk/kurd-auto-link-debug.apk`, 44,786,949 bytes, SHA-256 `848EFAFABD36F5A90DBED1A2B8A10043119A1783D5840A9075E945D7554F654D`
@@ -340,3 +341,26 @@ Commercialization is recorded for later work only. No billing, license servers, 
 - Remaining technical obstacles: physical confirmation of Maps frame pacing, reconnect and long-session evidence, maximum negotiated resolution, touch latency, and thermal behavior
 - Next actionable task: install this APK over the physically tested build and compare Google Maps smoothness during a short parked session
 - Latest local Git commit: `736cef3`
+
+## 2026-12-21 second physical vehicle test and bounded video transport queue
+
+- The owner completed a second physical test on the Hangsheng T3_3000C. The established wireless method using the Samsung phone hotspot and Baidu CarLife connected successfully again and displayed genuine Android Auto.
+- A direct USB attempt did not connect. The source already has a Baidu CarLife USB accessory path, but this result does not identify whether the cause is the head unit, cable, Android USB handling, accessory permission, or the vehicle's CarLife implementation. Wireless behavior was left unchanged.
+- Google Maps and the overall projection still felt noticeably laggy. The previous 1 ms decoder wait therefore cannot be counted as a sufficient end-to-end improvement.
+- Preserved the physically tested APK with tag `vehicle-tested-second-session-2026-12-21` and local artifact `apk/kurd-auto-link-second-session-2026-12-21.apk`. It has SHA-256 `ED51AA7ED98DF39F5832C5E525BD8DF2957ACB22B3E18AE68254E5481F263309`.
+- Changed CarLife video transmission to use a small non-blocking queue. When transport is congested, a frame is dropped promptly instead of allowing older video packets to build a stale backlog. Command and audio queues remain ordered and unchanged.
+- Focused transport, video-feed, USB, writer, and metrics tests passed. A new APK build is being verified for this change. The full JVM suite was not rerun because the changed scope is transport queue behavior.
+- The source has no application-owned news feed or news player. The two automatic news items therefore appear to originate from an external Android Auto, Assistant, or media service. No genuine Android Auto component was modified.
+- Voice assistant routing remains genuine Android Auto behavior. The app forwards the head-unit voice request and does not replace Google voice recognition with a custom assistant.
+- Current assessment is deliberately reduced to reflect the persistent physical lag and failed USB attempt. Wireless connectivity is repeatably demonstrated, while wired support and performance remain unverified.
+
+### Updated persistent development checkpoint
+
+- Current overall completion: 40%
+- Last successfully completed task: preserved the second physically tested wireless APK and bounded the CarLife video transport queue to prevent stale frame backlogs
+- Current unfinished task: compare Maps smoothness and exported metrics on the new queue build during a short parked wireless session, then isolate USB failure using the report's accessory and permission evidence
+- Latest verified working build: `apk/kurd-auto-link-debug.apk`, 44,786,949 bytes, SHA-256 `9EB8BC85A44435A523B15097B1A98186FD77BE11A882962CA4D60CD2FAED6DC2`. The rollback build remains `apk/kurd-auto-link-second-session-2026-12-21.apk`, SHA-256 `ED51AA7ED98DF39F5832C5E525BD8DF2957ACB22B3E18AE68254E5481F263309`
+- Test result: focused CarLife writer, video-feed, Wi-Fi link, USB link, and bridge metrics tests passed. The previous complete JVM suite remains 1,069 tests with zero failures
+- Remaining technical obstacles: persistent end-to-end Maps lag, missing measured encoder and network latency on the head unit, unresolved USB compatibility, reconnect evidence, sustained-session evidence, and head-unit limits for resolution and frame rate
+- Next actionable task: build and install the bounded-queue APK, run a short wireless Maps comparison, and export one report before considering further pipeline changes
+- Latest local Git commit: pending this second-session checkpoint
