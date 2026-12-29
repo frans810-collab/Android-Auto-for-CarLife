@@ -1,6 +1,6 @@
-# Kurd Auto Link
+# Android Auto for CarLife
 
-Kurd Auto Link is an independent Android application built from the Apache-2.0 licensed FT transport implementation, with a separate package identity, branding, and local-only diagnostics. It turns a phone into the phone side of Baidu CarLife or experimental ICCOA Carlink so a compatible Chinese-market head unit can show Android Auto, a mirrored phone screen, media, touch input, and vehicle controls.
+Android Auto for CarLife is an independent Android application built from the Apache-2.0 licensed FT transport implementation, with a separate package identity, branding, and local-only diagnostics. It turns a phone into the phone side of Baidu CarLife or experimental ICCOA Carlink so a compatible Chinese-market head unit can show Android Auto, a mirrored phone screen, media, touch input, and vehicle controls.
 
 ## Current build
 
@@ -21,5 +21,5 @@ The installable debug APK produced for this delivery is in the sibling `apk` fol
 
 ## Attribution and license
 
-The transport implementation is derived from [FT by OneAboveAll1964](https://github.com/OneAboveAll1964/ft-app), licensed under Apache License 2.0. The required `NOTICE` file and attribution are included. Kurd Auto Link's branding, package identity, local diagnostics policy, and project documentation are maintained separately.
+The transport implementation is derived from [FT by OneAboveAll1964](https://github.com/OneAboveAll1964/ft-app), licensed under Apache License 2.0. The required `NOTICE` file and attribution are included. Android Auto for CarLife's branding, package identity, local diagnostics policy, and project documentation are maintained separately.
 
